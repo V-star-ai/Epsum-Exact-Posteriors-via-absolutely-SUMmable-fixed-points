@@ -1,0 +1,27 @@
+nat x := geometric(2/3);
+nat y := 0;
+nat a := 0;
+
+x := x + 1;
+
+while (y > 0 || a = 0) {
+    a := 0;
+    a := a + iid(0:1/2 + 3:1/2, x);
+    a := a + iid(0:1/2 + 4:1/2, y);
+    {
+        if (0 < a & a < 9) {
+            x := x + 1;
+            y := y + 1;
+        } else {
+            skip;
+        }
+    } [1/19] {
+        if (a = 7) {
+            x := x - 1;
+            y := y - 1;
+        } else {
+            skip;
+        }
+    }
+    a := 1;
+}

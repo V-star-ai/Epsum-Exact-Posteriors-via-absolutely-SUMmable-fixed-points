@@ -1,0 +1,19 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/n_geometric.pgcl
+// Original program:
+// nat n;
+// nat c;
+// nat tmp;
+//
+// while(n > 0){
+//     {n := n - 1 } [1/2] {c := c + 1}
+//     tmp := 0
+// }
+
+nat n := 2;
+nat c := 0;
+nat tmp := 0;
+
+while (n > 0) {
+    { n := n - 1; } [1/2] { c := c + 1; }
+    tmp := 0;
+}

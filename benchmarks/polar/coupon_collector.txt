@@ -1,0 +1,36 @@
+// Original source: polar-master/benchmarks/kura_2019/coupon_collector.prob
+// Original program:
+// c0, c1 = 0, 0
+// continue = 1
+// runtime = 0
+// while continue == 1:
+//     card = Bernoulli(1/2)
+//     if card == 0:
+//         c0 = 1
+//     else:
+//         c1 = 1
+//     end
+//     continue = 1 - c0*c1
+//     runtime = runtime + continue
+// end
+
+nat c0 := 0;
+nat c1 := 0;
+nat continue := 1;
+nat runtime := 0;
+nat card := 0;
+
+while (continue = 1) {
+    card := bernoulli(1/2);
+    if (card = 0) {
+        c0 := 1;
+    } else {
+        c1 := 1;
+    }
+    if (c0 = 1 & c1 = 1) {
+        continue := 0;
+    } else {
+        continue := 1;
+    }
+    runtime := runtime + continue;
+}

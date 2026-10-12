@@ -1,0 +1,23 @@
+// Original source: polar-master/benchmarks/k_induction/condand.prob
+// Original program:
+// while 0 < n && 0 < m:
+//     case = Bernoulli(1/2)
+//     if case == 0:
+//         n = n - 1
+//     else:
+//         m = m - 1
+//     end
+// end
+
+nat n := geometric(1/2);
+nat m := geometric(1/2);
+nat case := 0;
+
+while (n > 0 & m > 0) {
+    case := bernoulli(1/2);
+    if (case = 0) {
+        n := n - 1;
+    } else {
+        m := m - 1;
+    }
+}

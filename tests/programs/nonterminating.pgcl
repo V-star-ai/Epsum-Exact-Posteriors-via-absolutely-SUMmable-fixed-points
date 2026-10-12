@@ -1,0 +1,6 @@
+// Positive input remains in the guard forever, so no FTV certificate exists.
+
+nat x := 1;
+while (x > 0) {
+    skip;
+}

@@ -1,0 +1,6 @@
+// A single iteration exercises assignment to a constant in the loop body.
+
+nat x := 3;
+while (x > 0) {
+    x := 0;
+}

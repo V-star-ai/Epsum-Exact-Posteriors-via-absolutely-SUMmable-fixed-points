@@ -1,0 +1,23 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/dep_bern.pgcl
+// Original program:
+// nat c;
+// nat m;
+// nat n;
+// nat tmp;
+//
+// while( c > 0 ){
+//     {m := m+1} [1/2] {n:= n+1}
+//     c := c-1
+//     tmp := 0
+// }
+
+nat c := geometric(1/2);
+nat m := 0;
+nat n := 0;
+nat tmp := 0;
+
+while (c > 0) {
+    { m := m + 1; } [1/2] { n := n + 1; }
+    c := c - 1;
+    tmp := 0;
+}

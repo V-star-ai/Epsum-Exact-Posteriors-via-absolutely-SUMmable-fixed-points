@@ -1,0 +1,24 @@
+// Original source: Prodigy-main/pgfexamples/evt_invariants/skip_sequential_loops.pgcl
+// Original program:
+// nat x;
+// nat c;
+//
+// x := 1
+// c := 0
+// while (x = 1) {
+//     {c:=c+1}[1/2]{x:=0}
+// }
+// while (c>0){
+//   {c:= c-1} [1/2] {c := c+1}
+// }
+
+nat x := 1;
+nat c := 0;
+
+while (x = 1) {
+    { c := c + 1; } [1/2] { x := 0; }
+}
+
+while (c > 0) {
+    { c := c - 1; } [1/2] { c := c + 1; }
+}

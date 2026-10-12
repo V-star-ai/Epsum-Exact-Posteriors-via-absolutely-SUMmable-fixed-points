@@ -1,0 +1,24 @@
+// Original source: polar-master/tests/benchmarks/else_transformation.prob
+// Original program:
+// x = 0
+// c = 1
+// while c == 1:
+//     if c == 1:
+//         x = x + 1
+//         c = Bernoulli(1/2)
+//     else:
+//         x = x + 1
+//     end
+// end
+
+nat x := 0;
+nat c := 1;
+
+while (c = 1) {
+    if (c = 1) {
+        x := x + 1;
+        c := bernoulli(1/2);
+    } else {
+        x := x + 1;
+    }
+}

@@ -1,0 +1,135 @@
+// Original source: diabolo-main/benchmarks/ours/israeli-jalfon4.prob
+// Original program:
+// process1 = Bernoulli(1/2)
+// process2 = Bernoulli(1/2)
+// process3 = Bernoulli(1/2)
+// process4 = Bernoulli(1/2)
+//
+// sum = process1 + process2 + process3 + process4
+// count = 0
+// while sum > 1:
+// 	oldprocess1 = process1
+// 	oldprocess2 = process2
+// 	oldprocess3 = process3
+// 	oldprocess4 = process4
+// 	temp = 0
+//
+// 	if oldprocess1 == 1:
+// 		process1 = 0
+// 		temp = Bernoulli(1/2)
+// 		if temp == 1:
+// 			process4 = 1
+// 		else:
+// 			process2 = 1
+// 		end
+// 	end
+//
+// 	if oldprocess2 == 1:
+// 		process2 = 0
+// 		temp = Bernoulli(1/2)
+// 		if temp == 1:
+// 			process1 = 1
+// 		else:
+// 			process3 = 1
+// 		end
+// 	end
+//
+// 	if oldprocess3 == 1:
+// 		process3 = 0
+// 		temp = Bernoulli(1/2)
+// 		if temp == 1:
+// 			process2 = 1
+// 		else:
+// 			process4 = 1
+// 		end
+// 	end
+//
+// 	if oldprocess4 == 1:
+// 		process4 = 0
+// 		temp = Bernoulli(1/2)
+// 		if temp == 1:
+// 			process3 = 1
+// 		else:
+// 			process1 = 1
+// 		end
+// 	end
+//
+// 	temp = 0
+// 	sum = process1 + process2 + process3 + process4
+// 	count = count + 1
+// end
+
+nat process1 := bernoulli(1/2);
+nat process2 := bernoulli(1/2);
+nat process3 := bernoulli(1/2);
+nat process4 := bernoulli(1/2);
+nat sum := 0;
+nat count := 0;
+nat oldprocess1 := 0;
+nat oldprocess2 := 0;
+nat oldprocess3 := 0;
+nat oldprocess4 := 0;
+nat temp := 0;
+
+sum := iid(1, process1);
+sum := sum + process2;
+sum := sum + process3;
+sum := sum + process4;
+
+while (sum > 1) {
+    oldprocess1 := iid(1, process1);
+    oldprocess2 := iid(1, process2);
+    oldprocess3 := iid(1, process3);
+    oldprocess4 := iid(1, process4);
+    temp := 0;
+    if (oldprocess1 = 1) {
+        process1 := 0;
+        temp := bernoulli(1/2);
+        if (temp = 1) {
+            process4 := 1;
+        } else {
+            process2 := 1;
+        }
+    } else {
+        skip;
+    }
+    if (oldprocess2 = 1) {
+        process2 := 0;
+        temp := bernoulli(1/2);
+        if (temp = 1) {
+            process1 := 1;
+        } else {
+            process3 := 1;
+        }
+    } else {
+        skip;
+    }
+    if (oldprocess3 = 1) {
+        process3 := 0;
+        temp := bernoulli(1/2);
+        if (temp = 1) {
+            process2 := 1;
+        } else {
+            process4 := 1;
+        }
+    } else {
+        skip;
+    }
+    if (oldprocess4 = 1) {
+        process4 := 0;
+        temp := bernoulli(1/2);
+        if (temp = 1) {
+            process3 := 1;
+        } else {
+            process1 := 1;
+        }
+    } else {
+        skip;
+    }
+    temp := 0;
+    sum := iid(1, process1);
+    sum := sum + process2;
+    sum := sum + process3;
+    sum := sum + process4;
+    count := count + 1;
+}

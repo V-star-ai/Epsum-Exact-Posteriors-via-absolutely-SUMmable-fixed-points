@@ -1,0 +1,7 @@
+// The manuscript's instrumented biased random walk.
+
+nat x := 1;
+nat y := 0;
+while (x > 0) {
+    { x := x - 1; y := y + 1; } [2/3] { x := x + 1; y := 0; }
+}

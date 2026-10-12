@@ -1,0 +1,24 @@
+// Original source: psi-master/test/dieCond.psi
+// Original program:
+// def main(){
+// 	x := 0/1;
+// 	throws := 0;
+// 	//while x!=6{
+// 	for i in [0..20){
+// 		if x!=6{
+// 			x = uniformInt(1,6);
+//
+// 			observe(x==2||x==4||x==6);
+// 			throws += 1;
+// 		}
+// 	}
+// 	return throws;
+// }
+
+nat x := 0;
+nat throws := 0;
+
+while (not (x = 6)) {
+    x := unif(1, 6);
+    throws := throws + 1;
+}

@@ -1,0 +1,25 @@
+// Original source: Prodigy-main/pgfexamples/template_parameter_synthesis/brp_obs_parameter.pgcl
+// Original program:
+// nat s;
+// nat f;
+// nat h;
+// nat t;
+//
+// while(s > 0 & f < 5){
+//   {observe(s<10);f:= f+1}[1/100]{f:=0; s:= s-1}
+//   h := 0;
+//   t := 0;
+// }
+//
+// ?Pr[f >= 5]
+
+nat s := geometric(1/2);
+nat f := 0;
+nat h := 0;
+nat t := 0;
+
+while (s > 0 & f < 5) {
+    { skip; f := f + 1; } [1/100] { f := 0; s := s - 1; }
+    h := 0;
+    t := 0;
+}

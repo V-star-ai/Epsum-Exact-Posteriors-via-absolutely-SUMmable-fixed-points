@@ -1,0 +1,18 @@
+// Original source: psi-master/test/binfsymex/ex4.psi
+// Original program:
+// def main(){
+//     c1 := flip(1/2);
+//     c2 := flip(1/2);
+//     while !(c1||c2){
+//         c1 = flip(1/2);
+//         c2 = flip(1/2);
+//     }
+// }
+
+nat c1 := bernoulli(1/2);
+nat c2 := bernoulli(1/2);
+
+while ((c1 = 0) & (c2 = 0)) {
+    c1 := bernoulli(1/2);
+    c2 := bernoulli(1/2);
+}

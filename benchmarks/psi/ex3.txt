@@ -1,0 +1,22 @@
+// Original source: psi-master/test/binfsymex/ex3.psi
+// Original program:
+// def main(){
+//     b := true;
+//     c := flip(1/2);
+//     while c{
+//         b = 1-b;
+//         c = flip(1/2);
+//     }
+// }
+
+nat b := 1;
+nat c := bernoulli(1/2);
+
+while (c = 1) {
+    if (b = 0) {
+        b := 1;
+    } else {
+        b := 0;
+    }
+    c := bernoulli(1/2);
+}

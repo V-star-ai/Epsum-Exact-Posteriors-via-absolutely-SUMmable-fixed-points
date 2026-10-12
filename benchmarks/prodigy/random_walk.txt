@@ -1,0 +1,14 @@
+// Original source: Prodigy-main/pgfexamples/evt_invariants/random_walk.pgcl
+// Original program:
+// nat x;
+//
+// x := 1
+// while(x>0){
+//  {x:=x-1}[1/2]{x:=x+1}
+// }
+
+nat x := 1;
+
+while (x > 0) {
+    { x := x - 1; } [1/2] { x := x + 1; }
+}

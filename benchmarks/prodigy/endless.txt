@@ -1,0 +1,15 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/endless_conditioning.pgcl
+// Original program:
+// nat x;
+//
+// while(x=1){
+// {x := 0}[1/2]{x:=1}
+// observe(x=1)
+// }
+
+nat x := 1;
+
+while (x = 1) {
+    { x := 0; } [1/2] { x := 1; }
+    skip;
+}

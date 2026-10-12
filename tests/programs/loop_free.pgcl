@@ -1,0 +1,6 @@
+// Independent inputs followed by a single loop-free block.
+nat x := geometric(1/2);
+nat y := 1;
+
+x := x + 1;
+y := y + 2;

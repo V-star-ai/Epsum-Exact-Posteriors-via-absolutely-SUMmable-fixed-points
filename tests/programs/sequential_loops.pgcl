@@ -1,0 +1,15 @@
+// Two counting loops exchange their state through a loop-free block.
+nat x := 2;
+nat y := 0;
+
+while (x > 0) {
+    x := x - 1;
+    y := y + 1;
+}
+x := iid(1, y);
+y := 0;
+while (x > 0) {
+    x := x - 1;
+    y := y + 1;
+}
+y := y + 1;

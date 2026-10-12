@@ -1,0 +1,21 @@
+// Original source: diabolo-main/benchmarks/prodigy/geometric.sgcl
+// Original program:
+// x := 1;
+// c ~ Geometric(1/2);
+//
+// while x = 1 {
+//     if flip(1/2) {
+//         x := 0;
+//     } else {
+//         c += 1;
+//     }
+// }
+//
+// return c;
+
+nat x := 1;
+nat c := geometric(1/2);
+
+while (x = 1) {
+    { x := 0; } [1/2] { c := c + 1; }
+}

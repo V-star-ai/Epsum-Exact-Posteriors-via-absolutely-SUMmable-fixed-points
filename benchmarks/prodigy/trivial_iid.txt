@@ -1,0 +1,23 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/trivial_iid.pgcl
+// Original program:
+// nat n;
+// nat m;
+// nat tmp;
+//
+// while (0 < n) {
+//  tmp := unif(1,6);
+//  m := m + tmp;
+//  tmp := 0;
+//  n := n-1
+// }
+
+nat n := geometric(1/2);
+nat m := 0;
+nat tmp := 0;
+
+while (0 < n) {
+    tmp := unif(1, 6);
+    m := m + tmp;
+    tmp := 0;
+    n := n - 1;
+}

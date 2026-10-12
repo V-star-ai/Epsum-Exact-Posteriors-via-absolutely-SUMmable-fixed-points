@@ -1,0 +1,12 @@
+// A geometric input produces an infinite-support intermediate distribution.
+nat x := geometric(1/2);
+nat y := 0;
+
+while (x > 0) {
+    x := x - 1;
+    y := y + 1;
+}
+y := y + 1;
+while (y > 0) {
+    y := y - 1;
+}

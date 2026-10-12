@@ -1,0 +1,193 @@
+# Epsum: Exact Posteriors via absolutely SUMmable fixed points
+
+Epsum computes exact posterior distributions for probabilistic programs using
+rational fixed-point synthesis and certification on the closed unit polydisc.
+This repository contains the implementation, a certification baseline following
+the occupation-measure approach of [Haase et al.](https://arxiv.org/abs/2601.13991),
+and the scripts used to collect the paper's experimental data.
+
+## 1. File structure
+
+```mermaid
+flowchart TD
+    root["Project root"] --> src["src/"]
+    root --> baseline["baseline/"]
+    root --> benchmarks["benchmarks/"]
+    root --> results["results/"]
+    root --> dependencies["third_party/"]
+    results --> tables["tables/"]
+    results --> statistics["statistics/"]
+    results --> ablations["ablations/"]
+    statistics --> epsumStats["Epsum/"]
+    statistics --> baselineStats["baseline/"]
+```
+
+| Path | Contents |
+| --- | --- |
+| `src/` | C++20 frontend, exact algebra, symbolic semantics, synthesis, certification, and runtime supervision. |
+| `bin/redip-infer` | Epsum executable. |
+| `baseline/` | Baseline source, Python positivity checker, and `bin/esop-infer`. See its [README](baseline/README.md) for the comparison and source attribution. |
+| `benchmarks/` | 50 programs collected from `diabolo`, `polar`, `prodigy`, `psi`, and `ours`. |
+| `template_bounds.txt` | JSON array specifying each program's variables and numerator/denominator degree bounds. |
+| `benchmark_runner.py` | Epsum versus baseline experiment. |
+| `run_lightweight_ablation.py` | Lightweight certification ablation. |
+| `results/` | Generated CSV tables and selected-run statistics; initially empty. |
+| `tests/` | Mathematical regression inputs, native tests, and baseline source-fidelity checks. |
+| `docs/statistics.md` | Epsum statistics schema and timing definitions. |
+| `third_party/` | Native dependencies and upstream license notices; `lib` links to `third_party/native/lib`. |
+
+## 2. Setup
+
+The implementation requires Linux process supervision. The included executables
+and native libraries target **Linux x86-64 with glibc 2.38 or later**; Ubuntu 24.04
+x86-64 is a suitable host. Python 3.9 or later runs the experiment scripts and the
+baseline positivity checker. SymPy and mpmath are bundled with the baseline, so
+no `pip` installation is needed. Preserve symbolic links when extracting or
+checking out the repository. Run the commands below from the project root.
+
+### Linux
+
+On Ubuntu 24.04 x86-64:
+
+```bash
+sudo apt update
+sudo apt install --no-install-recommends python3 libstdc++6
+```
+
+The included binaries can then run directly. The native dependency versions and
+sources are listed in [third_party/README.md](third_party/README.md).
+
+### Windows
+
+Use [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) on an x86-64
+Windows machine. In an administrator PowerShell terminal:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart if requested, open Ubuntu, and extract or clone the repository inside
+its Linux filesystem. Follow the Linux setup above and run all subsequent
+commands in the Ubuntu terminal.
+
+### macOS
+
+Use [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/)
+to run the Linux binaries. From the project root in a macOS terminal:
+
+```bash
+docker run --rm -it --platform linux/amd64 \
+    -v "$PWD:/work" -w /work ubuntu:24.04 bash
+```
+
+Inside the container:
+
+```bash
+apt-get update
+apt-get install -y --no-install-recommends python3 libstdc++6
+```
+
+Run the smoke test and experiment commands inside this shell. The project is
+mounted from the host, so generated results remain in its `results/` directory.
+On Apple Silicon, this route emulates x86-64; use native x86-64 Linux when
+comparing experimental running times.
+
+### Rebuilding from source
+
+Rebuilding is optional when using the included binaries. In the Linux environment,
+install a C++20 compiler and CMake 3.20 or later. On Ubuntu:
+
+```bash
+sudo apt install --no-install-recommends build-essential cmake
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j4
+cmake --install build --prefix "$PWD"
+cmake -S baseline -B build-baseline -DCMAKE_BUILD_TYPE=Release
+cmake --build build-baseline -j4
+cmake --install build-baseline --prefix "$PWD/baseline"
+```
+
+Inside the Docker root shell, omit `sudo`. The install steps place the rebuilt
+executables at the paths used by the experiment scripts. Both builds use the
+bundled native dependencies by default.
+
+## 3. Smoke test
+
+Run a small loop with Epsum in both certification modes and with the baseline:
+
+```bash
+bin/redip-infer tests/programs/geometric_counter.pgcl \
+    --numerator 1,0 --denominator 0,1 --timeout 60
+bin/redip-infer tests/programs/geometric_counter.pgcl \
+    --numerator 1,0 --denominator 0,1 --timeout 60 --lightweight false
+baseline/bin/esop-infer tests/programs/geometric_counter.pgcl \
+    --numerator 1,0 --denominator 0,1 --timeout 60
+```
+
+Each command should exit with code 0 and print JSON with `"status": "success"`
+and a `posterior` algebraically equal to `1 / (2 - X1)`. The smoke test creates
+no result files. If you rebuilt from source, run the regression suites as well:
+
+```bash
+ctest --test-dir build --output-on-failure
+ctest --test-dir build-baseline --output-on-failure
+```
+
+## 4. Reproducing the paper's experimental data
+
+Both scripts read the complete benchmark suite and its fixed template bounds.
+Each individual inference call has a **60-second global timeout**. Runs are
+sequential, and each script displays one progress bar covering **300 calls**.
+All times are in seconds. Run the experiments separately on an otherwise idle
+machine; measured times depend on the machine and execution environment.
+Runtime errors stop the experiment and are reported on stderr.
+
+### Epsum versus baseline: Table 3 and Figure 8
+
+```bash
+python3 benchmark_runner.py
+```
+
+For each benchmark, the script runs Epsum three times, then the baseline three
+times. For each tool, it selects the run with the **median total process wall
+time**. All reported phase times and statistics come from that same run.
+One timestamp, captured at startup, identifies these outputs:
+
+| Output | Contents |
+| --- | --- |
+| `results/tables/<timestamp>_benchmark_results.csv` | Two header rows and eight columns: source, program, then total, synthesis, and certification time for each tool. |
+| `results/statistics/Epsum/<timestamp>/<source>-<program>.json` | Selected Epsum result, its total time, and the three total run times. |
+| `results/statistics/baseline/<timestamp>/<source>-<program>.json` | Corresponding baseline result and run times. |
+
+Total time includes process startup and result output. Phase times accumulate
+across all candidates and sequential loops. Baseline certification includes
+positivity and finite mass. `TO` marks the phase active at timeout; a synthesis
+timeout gives certification `-`. If no candidate was synthesized, synthesis is
+`fail` and certification is `-`. If candidates were synthesized but certification
+failed, synthesis retains its measured time. Epsum certification uses `fail`;
+the baseline uses `positivity fail` and/or `finite mass fail`, joined by a comma
+when both occurred. These labels include inconclusive checks; the JSON preserves
+the native decisions. Successful runs retain numeric times.
+
+### Lightweight certification ablation: Figure 9
+
+```bash
+python3 run_lightweight_ablation.py
+```
+
+For each benchmark, the script runs Epsum three times with lightweight checks
+**enabled**, then three times with them **disabled**. The disabled mode sends
+the reduced denominator directly to the QF_NRA backend. Each mode selects the
+run with the **median cumulative certification time**, considering all three
+runs, and records that run's time or outcome.
+
+The only output file is
+`results/ablations/<timestamp>_lightweight_ablation.csv`, with four columns:
+`Source`, `Program`, `lightweight_open`, and `QF_NRA`. A successful run contributes
+its certification time; certification timeout gives `TO`, unsuccessful
+certification gives `fail`, and synthesis failure or timeout gives `-`.
+Candidate exhaustion following rejected certification attempts gives `fail`.
+
+These scripts collect the data for the indicated table and figures; they do not
+render the figures. Each invocation creates new timestamped outputs and leaves
+earlier runs intact.

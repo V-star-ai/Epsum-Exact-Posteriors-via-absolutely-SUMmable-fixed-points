@@ -1,0 +1,23 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/geometric_observe.pgcl
+// Original program:
+// nat y;
+// nat x;
+// nat tmp;
+//
+// while ( y = 1){
+//     {y := 0}[1/2]{y := 1};
+//     x := x + 1;
+//     observe( x < 3)
+//     tmp := 0;
+// }
+
+nat y := 1;
+nat x := 0;
+nat tmp := 0;
+
+while (y = 1) {
+    { y := 0; } [1/2] { y := 1; }
+    x := x + 1;
+    skip;
+    tmp := 0;
+}

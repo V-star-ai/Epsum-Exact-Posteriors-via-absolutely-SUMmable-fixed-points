@@ -1,0 +1,7 @@
+// Adapted from Prodigy's pgfexamples/evt_invariants/random_walk.pgcl.
+// Modification: the downward probability is 2/3, making the loop PAST.
+
+nat x := 1;
+while (x > 0) {
+    { x := x - 1; } [2/3] { x := x + 1; }
+}

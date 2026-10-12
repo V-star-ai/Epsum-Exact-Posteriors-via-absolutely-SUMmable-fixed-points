@@ -1,0 +1,19 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/geometric.pgcl
+// Original program:
+// nat x;
+// nat c;
+// nat temp;
+//
+// while (x = 1){
+//  {x := 0 } [1/2] {c := c+1}
+//  temp :=0
+// }
+
+nat x := 1;
+nat c := 0;
+nat temp := 0;
+
+while (x = 1) {
+    { x := 0; } [1/2] { c := c + 1; }
+    temp := 0;
+}

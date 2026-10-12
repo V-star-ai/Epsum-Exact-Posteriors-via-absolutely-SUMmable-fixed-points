@@ -1,0 +1,24 @@
+// Original source: polar-master/benchmarks/k_induction/geo.prob
+// Original program:
+// f = 1
+// while f == 1:
+//     case = Bernoulli(1/2)
+//     if case == 1:
+//         f = 0
+//     else:
+//         c = c + 1
+//     end
+// end
+
+nat f := 1;
+nat case := 0;
+nat c := 0;
+
+while (f = 1) {
+    case := bernoulli(1/2);
+    if (case = 1) {
+        f := 0;
+    } else {
+        c := c + 1;
+    }
+}

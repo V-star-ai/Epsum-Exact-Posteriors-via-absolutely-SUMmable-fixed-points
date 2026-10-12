@@ -1,0 +1,6 @@
+// Resetting a sampled variable reduces the posterior to a polynomial.
+nat x := geometric(1/2);
+nat y := 1;
+
+x := x + 1;
+x := 0;

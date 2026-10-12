@@ -1,0 +1,80 @@
+// Original source: diabolo-main/benchmarks/herman.sgcl
+// Original program:
+// process1 ~ Bernoulli(1/2);
+// process2 ~ Bernoulli(1/2);
+// process3 ~ Bernoulli(1/2);
+//
+// sum := process1;
+// sum += process2;
+// sum += process3;
+//
+// count := 0;
+//
+// while sum != 1 {
+//     oldprocess1 := process1;
+//     oldprocess2 := process2;
+//     oldprocess3 := process3;
+//
+//     if (process1 = 0 and oldprocess3 = 0) or (process1 = 1 and oldprocess3 = 1) {
+//         process1 ~ Bernoulli(1/2);
+//     } else {
+//         process1 := oldprocess3;
+//     }
+//
+//     if (process2 = 0 and oldprocess1 = 0) or (process2 = 1 and oldprocess1 = 1) {
+//         process2 ~ Bernoulli(1/2);
+//     } else {
+//         process2 := oldprocess1;
+//     }
+//
+//     if (process3 = 0 and oldprocess2 = 0) or (process3 = 1 and oldprocess2 = 1) {
+//         process3 ~ Bernoulli(1/2);
+//     } else {
+//         process3 := oldprocess2;
+//     }
+//
+//     sum := process1;
+//     sum += process2;
+//     sum += process3;
+//     count += 1;
+// }
+//
+// return count;
+
+nat process1 := bernoulli(1/2);
+nat process2 := bernoulli(1/2);
+nat process3 := bernoulli(1/2);
+nat sum := 0;
+nat count := 0;
+nat oldprocess1 := 0;
+nat oldprocess2 := 0;
+nat oldprocess3 := 0;
+
+sum := iid(1, process1);
+sum := sum + process2;
+sum := sum + process3;
+
+while (not (sum = 1)) {
+    oldprocess1 := iid(1, process1);
+    oldprocess2 := iid(1, process2);
+    oldprocess3 := iid(1, process3);
+    if ((process1 = 0 & oldprocess3 = 0) || (process1 = 1 & oldprocess3 = 1)) {
+        process1 := bernoulli(1/2);
+    } else {
+        process1 := iid(1, oldprocess3);
+    }
+    if ((process2 = 0 & oldprocess1 = 0) || (process2 = 1 & oldprocess1 = 1)) {
+        process2 := bernoulli(1/2);
+    } else {
+        process2 := iid(1, oldprocess1);
+    }
+    if ((process3 = 0 & oldprocess2 = 0) || (process3 = 1 & oldprocess2 = 1)) {
+        process3 := bernoulli(1/2);
+    } else {
+        process3 := iid(1, oldprocess2);
+    }
+    sum := iid(1, process1);
+    sum := sum + process2;
+    sum := sum + process3;
+    count := count + 1;
+}

@@ -1,0 +1,19 @@
+// Original source: diabolo-main/benchmarks/ours/grid.sgcl
+// Original program:
+// X := 0;
+// Y := 0;
+// while X < 2 || Y < 2 {
+//     if flip(1/2) {
+//         X += 1;
+//     } else {
+//         Y += 1;
+//     }
+// }
+// return Y;
+
+nat X := 0;
+nat Y := 0;
+
+while (X < 2 || Y < 2) {
+    { X := X + 1; } [1/2] { Y := Y + 1; }
+}

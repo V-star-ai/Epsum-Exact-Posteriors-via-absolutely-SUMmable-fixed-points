@@ -1,0 +1,14 @@
+// Original source: Prodigy-main/pgfexamples/evt_invariants/nontermination.pgcl
+// Original program:
+// nat x;
+//
+// {x:=1}[1/2]{x:=2}
+// while(x=1){
+//   skip
+// }
+
+nat x := 1:1/2 + 2:1/2;
+
+while (x = 1) {
+    skip;
+}

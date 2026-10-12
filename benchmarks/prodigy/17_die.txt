@@ -1,0 +1,23 @@
+// Original source: Prodigy-main/pgfexamples/loop_equivalence/17_die_even.pgcl
+// Original program:
+// nat c
+// nat x
+// nat temp
+//
+// while (x < 6) {
+//     x := unif(1,6)
+//     c := c + 1
+//     observe(x % 2 = 0)
+//     temp := 0
+// }
+
+nat c := 0;
+nat x := 0;
+nat temp := 0;
+
+while (x < 6) {
+    x := unif(1, 6);
+    c := c + 1;
+    skip;
+    temp := 0;
+}

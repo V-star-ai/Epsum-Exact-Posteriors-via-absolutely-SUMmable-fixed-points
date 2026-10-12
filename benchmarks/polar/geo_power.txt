@@ -1,0 +1,20 @@
+// Original source: polar-master/benchmarks/polar_paper/geometric.prob
+// Original program:
+// stop = 0
+// x = 1
+// runtime = 0
+// while stop == 0:
+//     stop = Bernoulli(1/2)
+//     x = 2*x
+//     runtime = runtime + 1
+// end
+
+nat stop := 0;
+nat x := 1;
+nat runtime := 0;
+
+while (stop = 0) {
+    stop := bernoulli(1/2);
+    x := iid(2, x);
+    runtime := runtime + 1;
+}

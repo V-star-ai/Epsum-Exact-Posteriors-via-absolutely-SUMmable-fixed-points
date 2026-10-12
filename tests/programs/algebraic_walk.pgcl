@@ -1,0 +1,7 @@
+// An original regression for exact real algebraic model values.
+// The decrement is saturated at zero; its step size is two.
+
+nat x := 1;
+while (x > 0) {
+    { x := x - 2; } [2/3] { x := x + 1; }
+}
