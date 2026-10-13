@@ -20,6 +20,10 @@ flowchart TD
     results --> ablations["ablations/"]
     statistics --> epsumStats["Epsum/"]
     statistics --> baselineStats["baseline/"]
+    tables --> comparisonCsv["261013-040142-198262_benchmark_results.csv"]
+    ablations --> ablationCsv["261013-042039-539813_lightweight_ablation.csv"]
+    epsumStats --> epsumRun["261013-040142-198262/ (50 JSON files)"]
+    baselineStats --> baselineRun["261013-040142-198262/ (50 JSON files)"]
 ```
 
 | Path | Contents |
@@ -31,10 +35,13 @@ flowchart TD
 | `template_bounds.txt` | JSON array specifying each program's variables and numerator/denominator degree bounds. |
 | `benchmark_runner.py` | Epsum versus baseline experiment. |
 | `run_lightweight_ablation.py` | Lightweight certification ablation. |
-| `results/` | Generated CSV tables and selected-run statistics; initially empty. |
+| `results/` | Generated CSV tables and selected-run statistics. |
 | `tests/` | Mathematical regression inputs, native tests, and baseline source-fidelity checks. |
 | `docs/statistics.md` | Epsum statistics schema and timing definitions. |
 | `third_party/` | Native dependencies and upstream license notices; `lib` links to `third_party/native/lib`. |
+| **[results/tables/261013-040142-198262_benchmark_results.csv](results/tables/261013-040142-198262_benchmark_results.csv)** | **Data for the tables and figures in the paper's experimental section.** |
+| **[results/ablations/261013-042039-539813_lightweight_ablation.csv](results/ablations/261013-042039-539813_lightweight_ablation.csv)** | **Data for the lightweight analysis in the paper's experimental section.** |
+| **[results/statistics/Epsum/261013-040142-198262/](results/statistics/Epsum/261013-040142-198262/)** and **[results/statistics/baseline/261013-040142-198262/](results/statistics/baseline/261013-040142-198262/)** | **Detailed run statistics for the experiments in the paper.** |
 
 ## 2. Setup
 
