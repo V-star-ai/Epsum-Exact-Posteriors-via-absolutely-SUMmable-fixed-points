@@ -1,0 +1,163 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "Prodigy could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 2.522623231,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 0,
+        "input": "X0*X1",
+        "kind": "loop",
+        "positivity_seconds": 0.143626167,
+        "posterior": null,
+        "runtime_setup_seconds": 2.229426845,
+        "statement_count": 7,
+        "status": "unknown",
+        "synthesis_seconds": 0.0013229259999999999
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/4)*X4 + (1/4)*X1*X3*X4 + (1/4)*X0*X2*X4 + X0*X1 + (-3/4)*X0*X1*X4 + (1/4)*X0*X1*X2*X3*X4)/((1) + (-3/4)*X4)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 2.52258704
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 4.8092000042743166e-05,
+        "index": 0,
+        "positivity": {
+          "decision": "unknown",
+          "kernel_seconds": 0.14343149699993774,
+          "raw_result": "none",
+          "reason": "Prodigy could not establish nonnegativity.",
+          "seconds": 0.14362603099993976
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "X0*X1",
+      "synthesis_seconds": 0.00012860600000000002
+    },
+    "positivity_runtime": {
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 36,
+            "nonzero": 0,
+            "parameters": 33,
+            "terms": 130,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "failure_stage": "positivity",
+        "numerator_parameters": 32,
+        "reason": "Prodigy could not establish nonnegativity.",
+        "search": 0,
+        "setup_seconds": 0.0012689210000000001,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "unknown",
+        "template_parameters": 33
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_SingleRationalFunction_then_finite_mass",
+      "denominator_degrees": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "literal_assignments": {
+        "body": 1,
+        "initialization": 6
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/prodigy/bit_flip.txt",
+      "variable_count": 6,
+      "variables": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "i",
+        "temp"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "inconclusive",
+      "stage": "positivity"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.524401765,
+      "finite_mass_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.143626167,
+      "runtime_setup_seconds": 2.229426845,
+      "statistics_seconds": 0.0010897540016685525,
+      "synthesis_seconds": 0.001723536,
+      "total_seconds": 2.526125301
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    2.576297615,
+    2.448027653,
+    2.526125301
+  ]
+}

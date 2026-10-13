@@ -1,0 +1,204 @@
+{
+  "certificate": "((1/2)*X1 + X0)/((1) + (-1/2)*X2)",
+  "posterior": "((-1)*X1)/((-2) + X2)",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2)*X1 + X0)/((1) + (-1/2)*X2)",
+        "certification_seconds": 0.000163871,
+        "index": 0,
+        "input": "X0",
+        "kind": "loop",
+        "posterior": "((-1)*X1)/((-2) + X2)",
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.000585982
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2)*X1 + X0)/((1) + (-1/2)*X2)",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                1
+              ],
+              "terms": 2,
+              "variables": 1
+            },
+            "before": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                0,
+                0,
+                1
+              ],
+              "terms": 2,
+              "variables": 3
+            }
+          },
+          "method": "coefficient_dominance",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "coefficient_dominance": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "elementary_screen": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "support_compression": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            }
+          },
+          "seconds": 1.3566999996328377e-05,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 6.799998573114863e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 7.86200007496518e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "coefficient_dominance",
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 2.0330001007096143e-06
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 2.469800006110745e-05,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "X0",
+      "synthesis_seconds": 0.00017755500000000003
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 9,
+            "nonzero": 0,
+            "parameters": 9,
+            "terms": 18,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "numerator_parameters": 8,
+        "search": 0,
+        "setup_seconds": 0.000554983,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 9
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        0,
+        0,
+        1
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 1,
+        "initialization": 3
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/polar/geo.txt",
+      "variable_count": 3,
+      "variables": [
+        "f",
+        "case",
+        "c"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.000178532,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.00045342300040829286,
+      "synthesis_seconds": 0.001171777,
+      "total_seconds": 0.0013503089999999998
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.0013503089999999998,
+    0.001382115,
+    0.001163622
+  ]
+}

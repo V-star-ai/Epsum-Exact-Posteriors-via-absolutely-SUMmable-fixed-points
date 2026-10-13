@@ -1,0 +1,112 @@
+{
+  "certificate": null,
+  "posterior": null,
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 0,
+        "input": "X1",
+        "kind": "loop",
+        "posterior": null,
+        "statement_count": 3,
+        "status": "notfound",
+        "synthesis_seconds": 0.00511911
+      }
+    ],
+    "candidates": [],
+    "input": {
+      "distribution": "X1",
+      "synthesis_seconds": 0.000166543
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "nlsat",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 1,
+            "equations": 1,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 7,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 50,
+            "nonzero": 0,
+            "parameters": 15,
+            "terms": 126,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 7,
+        "numerator_parameters": 8,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.00084688,
+        "smt_checks": {
+          "completed": 1,
+          "started": 1
+        },
+        "status": "unsat",
+        "template_parameters": 15
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        1,
+        1,
+        1
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 3
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/polar/geo_power.txt",
+      "variable_count": 3,
+      "variables": [
+        "stop",
+        "x",
+        "runtime"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "template_unsat",
+      "stage": "candidate_solver"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.0004301879937429476,
+      "synthesis_seconds": 0.00564871,
+      "total_seconds": 0.00564871
+    }
+  },
+  "status": "notfound",
+  "run_total_seconds": [
+    0.005380902,
+    0.00564871,
+    0.005850817
+  ]
+}

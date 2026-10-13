@@ -1,0 +1,282 @@
+{
+  "certificate": "((1/2))/((1) + (-1/2)*X1**2 + (-1/2)*X0 + (1/4)*X0*X1**2)",
+  "posterior": "((-1))/((-2) + X1**2)",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2))/((1) + (-1/2)*X1**2 + (-1/2)*X0 + (1/4)*X0*X1**2)",
+        "certification_seconds": 0.000210793,
+        "index": 0,
+        "input": "((-1))/((-2) + X0)",
+        "kind": "loop",
+        "posterior": "((-1))/((-2) + X1**2)",
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.00038463600000000005
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2))/((1) + (-1/2)*X1**2 + (-1/2)*X0 + (1/4)*X0*X1**2)",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": {
+              "active_variables": 2,
+              "coefficient_domain": "rational",
+              "degrees": [
+                1,
+                1
+              ],
+              "terms": 4,
+              "variables": 2
+            },
+            "before": {
+              "active_variables": 2,
+              "coefficient_domain": "rational",
+              "degrees": [
+                1,
+                2
+              ],
+              "terms": 4,
+              "variables": 2
+            }
+          },
+          "method": "factorization",
+          "method_counts": {
+            "basic": {
+              "attempts": 3,
+              "completed": 3,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "coefficient_dominance": {
+              "attempts": 3,
+              "completed": 3,
+              "has_zero": 0,
+              "zero_free": 2
+            },
+            "elementary_screen": {
+              "attempts": 3,
+              "completed": 3,
+              "has_zero": 0,
+              "zero_free": 2
+            },
+            "exact_point": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "factorization": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "real_sign_change": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "support_compression": {
+              "attempts": 3,
+              "completed": 3,
+              "has_zero": 0,
+              "zero_free": 0
+            }
+          },
+          "seconds": 8.757900002365204e-05,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 4.579999881570984e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 5.903999976908381e-06
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 2.135000045200286e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": null,
+              "method": "factorization",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 6.28459999916231e-05
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 1,
+              "seconds": 1.829999973779195e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 1,
+              "seconds": 2.775999973891885e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "coefficient_dominance",
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 1,
+              "seconds": 8.920000027501374e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 2,
+              "seconds": 1.349999934063817e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 2,
+              "seconds": 1.6459999869766762e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "coefficient_dominance",
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 2,
+              "seconds": 4.5499996303988155e-07
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 1.2851000008140545e-05,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "((-1))/((-2) + X0)",
+      "synthesis_seconds": 0.00018728499999999998
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 10,
+            "nonzero": 0,
+            "parameters": 6,
+            "terms": 27,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 5,
+        "numerator_parameters": 1,
+        "search": 0,
+        "setup_seconds": 0.00036727999999999994,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 6
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        1,
+        2
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 1
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        0,
+        0
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/diabolo/double_geo.txt",
+      "variable_count": 2,
+      "variables": [
+        "X",
+        "Y"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.000230153,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.0003834410002241384,
+      "synthesis_seconds": 0.000812628,
+      "total_seconds": 0.001042781
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.0012616440000000001,
+    0.001042781,
+    0.0009401780000000001
+  ]
+}

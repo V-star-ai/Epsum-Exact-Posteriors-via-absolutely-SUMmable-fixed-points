@@ -1,0 +1,106 @@
+{
+  "certificate": null,
+  "posterior": null,
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 0,
+        "input": "(1/2)*X0 + (1/2)*X0**2",
+        "kind": "loop",
+        "posterior": null,
+        "statement_count": 1,
+        "status": "notfound",
+        "synthesis_seconds": 0.003485178
+      }
+    ],
+    "candidates": [],
+    "input": {
+      "distribution": "(1/2)*X0 + (1/2)*X0**2",
+      "synthesis_seconds": 0.000172657
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "nlsat",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 1,
+            "equations": 1,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 3,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 3,
+            "nonzero": 0,
+            "parameters": 3,
+            "terms": 4,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 0,
+        "numerator_parameters": 3,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 8.378999999999998e-05,
+        "smt_checks": {
+          "completed": 1,
+          "started": 1
+        },
+        "status": "unsat",
+        "template_parameters": 3
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 0
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        2
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/prodigy/nontermination.txt",
+      "variable_count": 1,
+      "variables": [
+        "x"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "template_unsat",
+      "stage": "candidate_solver"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.00033347800240335346,
+      "synthesis_seconds": 0.003877233,
+      "total_seconds": 0.003877233
+    }
+  },
+  "status": "notfound",
+  "run_total_seconds": [
+    0.006545027,
+    0.003877233,
+    0.003828503
+  ]
+}

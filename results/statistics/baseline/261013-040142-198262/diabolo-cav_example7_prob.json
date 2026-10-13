@@ -1,0 +1,151 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "Prodigy could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 2.617072479,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 0,
+        "input": "X1",
+        "kind": "loop",
+        "positivity_seconds": 0.181211898,
+        "posterior": null,
+        "runtime_setup_seconds": 2.286149509,
+        "statement_count": 2,
+        "status": "unknown",
+        "synthesis_seconds": 0.0011989260000000001
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "(X1 + (-9/5)*X0*X1 + (4/5)*X0*X1**2 + (26/25)*X0**2*X1 + (-28/25)*X0**2*X1**2 + (12/25)*X0**2*X1**3 + (-24/125)*X0**3*X1 + (48/125)*X0**3*X1**2 + (-48/125)*X0**3*X1**3 + (24/125)*X0**3*X1**4 + (24/625)*X0**4*X1**5)/((1) + (-2)*X0 + (7/5)*X0**2 + (-2/5)*X0**3 + (24/625)*X0**4)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 2.617011823
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 4.5495999984268565e-05,
+        "index": 0,
+        "positivity": {
+          "decision": "unknown",
+          "kernel_seconds": 0.1809841140000117,
+          "raw_result": "none",
+          "reason": "Prodigy could not establish nonnegativity.",
+          "seconds": 0.1812117019999846
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "X1",
+      "synthesis_seconds": 0.00011231399999999997
+    },
+    "positivity_runtime": {
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 42,
+            "nonzero": 0,
+            "parameters": 40,
+            "terms": 95,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 4,
+        "failure_stage": "positivity",
+        "numerator_parameters": 36,
+        "reason": "Prodigy could not establish nonnegativity.",
+        "search": 0,
+        "setup_seconds": 0.001139761,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "unknown",
+        "template_parameters": 40
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_SingleRationalFunction_then_finite_mass",
+      "denominator_degrees": [
+        4,
+        0
+      ],
+      "literal_assignments": {
+        "body": 8,
+        "initialization": 2
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        5,
+        5
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/diabolo/cav_example7_prob.txt",
+      "variable_count": 2,
+      "variables": [
+        "count",
+        "i"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "inconclusive",
+      "stage": "positivity"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.618495629,
+      "finite_mass_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.181211898,
+      "runtime_setup_seconds": 2.286149509,
+      "statistics_seconds": 0.00137605099916982,
+      "synthesis_seconds": 0.00158718,
+      "total_seconds": 2.620082809
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    2.620082809,
+    2.598164525,
+    2.659915513
+  ]
+}

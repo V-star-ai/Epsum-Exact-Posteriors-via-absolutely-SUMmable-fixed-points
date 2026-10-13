@@ -1,0 +1,237 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "Prodigy could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2) + X0)/((1) + (-1/2)*X1)",
+        "certification_seconds": 2.517844626,
+        "failure_stage": null,
+        "finite_mass_seconds": 0.006106976,
+        "index": 0,
+        "input": "X0",
+        "kind": "loop",
+        "positivity_seconds": 0.098023849,
+        "posterior": "((-1))/((-2) + X1)",
+        "runtime_setup_seconds": 2.272443769,
+        "statement_count": 1,
+        "status": "success",
+        "synthesis_seconds": 0.004387350000000001
+      },
+      {
+        "certificate": null,
+        "certification_seconds": 0.030852756999999897,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 1,
+        "input": "((-1))/((-2) + X1)",
+        "kind": "loop",
+        "positivity_seconds": 0.02696474,
+        "posterior": null,
+        "runtime_setup_seconds": 0.0,
+        "statement_count": 1,
+        "status": "unknown",
+        "synthesis_seconds": 0.004989517999999999
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "nlsat",
+        "certificate": "((1/2) + X0)/((1) + (-1/2)*X1)",
+        "certification": {
+          "decision": "accepted",
+          "failure_stage": null,
+          "seconds": 2.517391433
+        },
+        "finite_mass": {
+          "decision": "accepted",
+          "diagonal_denominator_degree": 1,
+          "diagonal_numerator_degree": 1,
+          "interval": "(0,1]",
+          "mass": "3",
+          "method": "Z3_algebraic_roots",
+          "pole": null,
+          "real_roots": 1,
+          "reason": "The reduced diagonal has no pole in (0,1]; mass is finite.",
+          "seconds": 0.006106864000003043
+        },
+        "generation_seconds": 0.004118201999972371,
+        "index": 0,
+        "positivity": {
+          "decision": "accepted",
+          "kernel_seconds": 0.09772145200008708,
+          "raw_result": "true",
+          "reason": "Prodigy SingleRationalFunction certified nonnegativity.",
+          "seconds": 0.09802366000008078
+        },
+        "search": 0
+      },
+      {
+        "block": 1,
+        "candidate_request": 1,
+        "candidate_source": "nlsat",
+        "certificate": "((1) + (-1/2)*X1 + (1/2)*X1**2)/((1) + (-3/2)*X1 + (1/2)*X1**2)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 0.03020737699999998
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 0.004317940999953862,
+        "index": 1,
+        "positivity": {
+          "decision": "unknown",
+          "kernel_seconds": 0.02677640199999587,
+          "raw_result": "none",
+          "reason": "Prodigy could not establish nonnegativity.",
+          "seconds": 0.026964551999981268
+        },
+        "search": 1
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "X0",
+      "synthesis_seconds": 0.00011326400000000002
+    },
+    "positivity_runtime": {
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "nlsat",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 1,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 7,
+            "nonzero": 0,
+            "parameters": 8,
+            "terms": 15,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 2,
+        "failure_stage": null,
+        "numerator_parameters": 6,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.000265009,
+        "smt_checks": {
+          "completed": 1,
+          "started": 1
+        },
+        "status": "success",
+        "template_parameters": 8
+      },
+      {
+        "block": 1,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "nlsat",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 3,
+            "equations": 1,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 1,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 10,
+            "nonzero": 0,
+            "parameters": 8,
+            "terms": 39,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 2,
+        "failure_stage": "positivity",
+        "numerator_parameters": 6,
+        "reason": "Prodigy could not establish nonnegativity.",
+        "search": 1,
+        "setup_seconds": 0.0006655179999999995,
+        "smt_checks": {
+          "completed": 1,
+          "started": 1
+        },
+        "status": "unknown",
+        "template_parameters": 8
+      }
+    ],
+    "template": {
+      "block_count": 2,
+      "certification": "Prodigy_SingleRationalFunction_then_finite_mass",
+      "denominator_degrees": [
+        0,
+        2
+      ],
+      "literal_assignments": {
+        "body": 1,
+        "initialization": 2
+      },
+      "loop_count": 2,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        2
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/prodigy/seq_loops.txt",
+      "variable_count": 2,
+      "variables": [
+        "x",
+        "c"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "inconclusive",
+      "stage": "positivity"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.551077146,
+      "finite_mass_seconds": 0.006106976,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.124988589,
+      "runtime_setup_seconds": 2.272443769,
+      "statistics_seconds": 0.0017613890017855738,
+      "synthesis_seconds": 0.009735994,
+      "total_seconds": 2.56081314
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    2.561239095,
+    2.56081314,
+    2.514318946
+  ]
+}

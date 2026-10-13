@@ -1,0 +1,164 @@
+{
+  "certificate": "(2/3)*X2 + (2)*X1 + (1/3)*X0*X3 + (4/3)*X0*X1",
+  "posterior": "(2/3)*X2 + (1/3)*X0*X3",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "(2/3)*X2 + (2)*X1 + (1/3)*X0*X3 + (4/3)*X0*X1",
+        "certification_seconds": 6.487e-05,
+        "index": 0,
+        "input": "X1",
+        "kind": "loop",
+        "posterior": "(2/3)*X2 + (1/3)*X0*X3",
+        "statement_count": 1,
+        "status": "success",
+        "synthesis_seconds": 0.00032169
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "(2/3)*X2 + (2)*X1 + (1/3)*X0*X3 + (4/3)*X0*X1",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": null,
+            "before": {
+              "active_variables": 0,
+              "coefficient_domain": "rational",
+              "degrees": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "terms": 1,
+              "variables": 4
+            }
+          },
+          "method": "basic",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            }
+          },
+          "seconds": 1.832000180002069e-06,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "basic",
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 4.4900002649228554e-07
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 1.8843000134438626e-05,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "X1",
+      "synthesis_seconds": 0.000111948
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 16,
+            "nonzero": 0,
+            "parameters": 16,
+            "terms": 33,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 0,
+        "numerator_parameters": 16,
+        "search": 0,
+        "setup_seconds": 0.00029028100000000004,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 16
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 4,
+        "initialization": 4
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/polar/duelling_cowboys.txt",
+      "variable_count": 4,
+      "variables": [
+        "turn",
+        "continue",
+        "ahit",
+        "bhit"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 8.1739e-05,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.0002904630016473675,
+      "synthesis_seconds": 0.000683702,
+      "total_seconds": 0.000765441
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.000838174,
+    0.000765441,
+    0.000743952
+  ]
+}

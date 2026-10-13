@@ -1,0 +1,156 @@
+{
+  "certificate": "(1/3) + (1/3)*X1 + (2/3)*X0 + (2/3)*X0*X1",
+  "posterior": "(1/3) + (2/3)*X0",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "(1/3) + (1/3)*X1 + (2/3)*X0 + (2/3)*X0*X1",
+        "certification_seconds": 4.1112e-05,
+        "index": 0,
+        "input": "(1/2)*X0 + (1/2)*X0*X1",
+        "kind": "loop",
+        "posterior": "(1/3) + (2/3)*X0",
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.00016433899999999995
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "(1/3) + (1/3)*X1 + (2/3)*X0 + (2/3)*X0*X1",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": null,
+            "before": {
+              "active_variables": 0,
+              "coefficient_domain": "rational",
+              "degrees": [
+                0,
+                0
+              ],
+              "terms": 1,
+              "variables": 2
+            }
+          },
+          "method": "basic",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            }
+          },
+          "seconds": 1.24100006360095e-06,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "basic",
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 1.999999312829459e-07
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 1.2917000049128546e-05,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "(1/2)*X0 + (1/2)*X0*X1",
+      "synthesis_seconds": 0.00014823400000000002
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 4,
+            "nonzero": 0,
+            "parameters": 4,
+            "terms": 10,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 0,
+        "numerator_parameters": 4,
+        "search": 0,
+        "setup_seconds": 0.00014710500000000002,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 4
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        0,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 2,
+        "initialization": 1
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/psi/ex3.txt",
+      "variable_count": 2,
+      "variables": [
+        "b",
+        "c"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 4.8294e-05,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.00031602699937138823,
+      "synthesis_seconds": 0.000567148,
+      "total_seconds": 0.000615442
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.000632969,
+    0.000615442,
+    0.000526
+  ]
+}

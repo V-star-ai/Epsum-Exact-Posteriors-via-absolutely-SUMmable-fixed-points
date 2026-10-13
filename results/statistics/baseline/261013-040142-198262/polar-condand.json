@@ -1,0 +1,154 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "Prodigy could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 2.46947862,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 0,
+        "input": "((1))/((4) + (-2)*X1 + (-2)*X0 + X0*X1)",
+        "kind": "loop",
+        "positivity_seconds": 0.109172278,
+        "posterior": null,
+        "runtime_setup_seconds": 2.227956781,
+        "statement_count": 2,
+        "status": "unknown",
+        "synthesis_seconds": 0.00393822
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/4) + (1/16)*X1 + (1/16)*X0*X2)/((1) + (-1/2)*X1 + (-1/2)*X0 + (1/4)*X0*X1)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 2.469451591
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 2.2356000044965185e-05,
+        "index": 0,
+        "positivity": {
+          "decision": "unknown",
+          "kernel_seconds": 0.10897627999997894,
+          "raw_result": "none",
+          "reason": "Prodigy could not establish nonnegativity.",
+          "seconds": 0.10917216600000756
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "((1))/((4) + (-2)*X1 + (-2)*X0 + X0*X1)",
+      "synthesis_seconds": 0.00020350899999999997
+    },
+    "positivity_runtime": {
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 32,
+            "nonzero": 0,
+            "parameters": 11,
+            "terms": 384,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 3,
+        "failure_stage": "positivity",
+        "numerator_parameters": 8,
+        "reason": "Prodigy could not establish nonnegativity.",
+        "search": 0,
+        "setup_seconds": 0.003910394,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "unknown",
+        "template_parameters": 11
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_SingleRationalFunction_then_finite_mass",
+      "denominator_degrees": [
+        1,
+        1,
+        0
+      ],
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 1
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/polar/condand.txt",
+      "variable_count": 3,
+      "variables": [
+        "n",
+        "m",
+        "case"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "inconclusive",
+      "stage": "positivity"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.471285954,
+      "finite_mass_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.109172278,
+      "runtime_setup_seconds": 2.227956781,
+      "statistics_seconds": 0.0011192060014764138,
+      "synthesis_seconds": 0.004405928,
+      "total_seconds": 2.475691882
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    2.475691882,
+    2.501368036,
+    2.472555092
+  ]
+}

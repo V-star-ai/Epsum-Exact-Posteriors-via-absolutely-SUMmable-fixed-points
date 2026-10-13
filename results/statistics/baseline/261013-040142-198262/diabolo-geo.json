@@ -1,0 +1,159 @@
+{
+  "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+  "failure_stage": null,
+  "posterior": "((-1))/((-2) + X0)",
+  "reason": "",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+        "certification_seconds": 2.619883206,
+        "failure_stage": null,
+        "finite_mass_seconds": 0.006953932,
+        "index": 0,
+        "input": "(1/2) + (1/2)*X1",
+        "kind": "loop",
+        "positivity_seconds": 0.103222508,
+        "posterior": "((-1))/((-2) + X0)",
+        "runtime_setup_seconds": 2.366777664,
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.00017595399999999992
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+        "certification": {
+          "decision": "accepted",
+          "failure_stage": null,
+          "seconds": 2.619768853
+        },
+        "finite_mass": {
+          "decision": "accepted",
+          "diagonal_denominator_degree": 1,
+          "diagonal_numerator_degree": 1,
+          "interval": "(0,1]",
+          "mass": "2",
+          "method": "Z3_algebraic_roots",
+          "pole": null,
+          "real_roots": 1,
+          "reason": "The reduced diagonal has no pole in (0,1]; mass is finite.",
+          "seconds": 0.006953719000023284
+        },
+        "generation_seconds": 8.123999975850893e-06,
+        "index": 0,
+        "positivity": {
+          "decision": "accepted",
+          "kernel_seconds": 0.10302447300000495,
+          "raw_result": "true",
+          "reason": "Prodigy SingleRationalFunction certified nonnegativity.",
+          "seconds": 0.10322234000000208
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": null,
+    "input": {
+      "distribution": "(1/2) + (1/2)*X1",
+      "synthesis_seconds": 0.00016715100000000004
+    },
+    "positivity_runtime": {
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 4,
+            "nonzero": 0,
+            "parameters": 3,
+            "terms": 8,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "failure_stage": null,
+        "numerator_parameters": 2,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.000163713,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 3
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_SingleRationalFunction_then_finite_mass",
+      "denominator_degrees": [
+        1,
+        0
+      ],
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 1
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        0,
+        1
+      ],
+      "program": "/home/epsum/Epsum/benchmarks/diabolo/geo.txt",
+      "variable_count": 2,
+      "variables": [
+        "x",
+        "temp"
+      ]
+    },
+    "termination": {
+      "phase": "none",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.621513235,
+      "finite_mass_seconds": 0.006953932,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.103222508,
+      "runtime_setup_seconds": 2.366777664,
+      "statistics_seconds": 0.0014108209995811194,
+      "synthesis_seconds": 0.000624624,
+      "total_seconds": 2.622137859
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    2.7603437929999997,
+    2.603262285,
+    2.622137859
+  ]
+}
