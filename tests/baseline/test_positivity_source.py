@@ -88,7 +88,7 @@ class PositivitySourceTests(unittest.TestCase):
                 self.assertEqual(response["raw_result"], raw_result)
                 self.assertGreaterEqual(response["seconds"], 0)
 
-    def test_conversion_failure_precedes_certification(self):
+    def test_conversion_failure_precedes_positivity(self):
         with self.assertRaises(ValueError):
             self.module._prepare({"expression": "RootOf([1,0,0,0,1],1)"})
 

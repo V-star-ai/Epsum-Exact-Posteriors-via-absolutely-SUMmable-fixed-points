@@ -311,6 +311,11 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         finish_search(status, "synthesis", generated.reason);
         return {status, "synthesis", generated.reason, {}, {}};
     }
+    // Match Epsum's boundary: instantiation has reduced the candidate. Rendering,
+    // backend setup and conversion belong to certification from this point.
+    clock.enter_phase(Phase::Certification);
+    const double certification_started = clock.snapshot().certification();
+    clock.begin_certification();
     const size_t candidate_id = state.candidates++;
     clock.set_stage(Stage::Candidate);
     const std::string rendered = render(*candidate, clock);
@@ -330,30 +335,29 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         clock.enter_phase(Phase::Setup);
         positivity = std::make_unique<PositivityProcess>(options);
         clock.event("positivity_runtime", positivity->metadata());
-        clock.enter_phase(Phase::Synthesis);
+        clock.enter_phase(Phase::Certification);
     }
     clock.set_stage(Stage::Candidate);
     const auto prepared = positivity->prepare(rendered);
     clock.check_deadline();
-    const double certification_started = clock.snapshot().certification();
     auto certify_stage = [&](Phase kind, Stage stage, auto &&check) {
         clock.set_stage(stage);
         clock.enter_phase(kind);
         const double started = monotonic_seconds();
         auto result = check();
+        const double seconds = monotonic_seconds() - started;
+        clock.enter_phase(Phase::Certification);
         if (result.contains("seconds"))
             result["kernel_seconds"] = result["seconds"];
-        result["seconds"] = monotonic_seconds() - started;
+        result["seconds"] = seconds;
         return result;
     };
     json positive;
     if (prepared.value("prepared", false)) {
-        clock.begin_certification();
         positive = certify_stage(Phase::Positivity, Stage::Positivity,
                                  [&] { return positivity->check(); });
     } else {
-        // A conversion error retains the original inconclusive outcome without
-        // charging its preparation to certification.
+        // Conversion is certification preparation, not a positivity kernel call.
         positive = prepared;
         positive.erase("prepared");
         positive["kernel_seconds"] = 0.0;

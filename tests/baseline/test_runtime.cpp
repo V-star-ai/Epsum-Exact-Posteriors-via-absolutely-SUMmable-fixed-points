@@ -19,6 +19,16 @@ static void require(bool condition, const char *message) {
 static void delay() {
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
 }
+static void require_partition(const json &timing) {
+    const double certification = timing["certification_seconds"].get<double>();
+    const double diagnostic = timing["positivity_seconds"].get<double>() +
+                              timing["finite_mass_seconds"].get<double>() +
+                              timing["runtime_setup_seconds"].get<double>();
+    require(certification + 1e-12 >= diagnostic, "certification includes its diagnostic intervals");
+    require(timing["total_seconds"].get<double>() ==
+                timing["synthesis_seconds"].get<double>() + certification,
+            "continuous phase partition");
+}
 static json success(PhaseClock &clock) {
     clock.set_stage(Stage::Complete);
     return {{"status", "success"}, {"certificate", "1"}, {"posterior", "1"}};
@@ -38,7 +48,8 @@ int main() {
     auto result = run_supervised(
         [](PhaseClock &clock) {
             for (const auto phase :
-                 {Phase::Setup, Phase::Synthesis, Phase::Positivity, Phase::FiniteMass}) {
+                 {Phase::Synthesis, Phase::Certification, Phase::Setup, Phase::Positivity,
+                  Phase::FiniteMass}) {
                 clock.enter_phase(phase);
                 delay();
             }
@@ -50,14 +61,12 @@ int main() {
     for (const auto *name : {"synthesis_seconds", "positivity_seconds", "finite_mass_seconds",
                              "runtime_setup_seconds"})
         require(timing[name].get<double>() >= 0.009, "phase time");
-    require(timing["certification_seconds"].get<double>() ==
+    require_partition(timing);
+    require(timing["certification_seconds"].get<double>() >=
                 timing["positivity_seconds"].get<double>() +
-                    timing["finite_mass_seconds"].get<double>(),
-            "certification sum");
-    require(timing["total_seconds"].get<double>() ==
-                timing["synthesis_seconds"].get<double>() +
-                    timing["certification_seconds"].get<double>(),
-            "continuous phase partition");
+                    timing["finite_mass_seconds"].get<double>() +
+                    timing["runtime_setup_seconds"].get<double>() + 0.009,
+            "certification includes preparation outside the diagnostic intervals");
     std::ifstream stream(log);
     std::string line;
     json last;
@@ -100,18 +109,13 @@ int main() {
         const auto &times = result["statistics"]["timing"];
         require(times[std::string(name) + "_seconds"].get<double>() > 0.01, "partial phase time");
         require(result["statistics"]["blocks"][0]["status"] == "timeout", "partial block status");
-        require(times["certification_seconds"].get<double>() ==
-                    times["positivity_seconds"].get<double>() +
-                        times["finite_mass_seconds"].get<double>(),
-                "interrupted certification sum");
-        require(times["total_seconds"].get<double>() ==
-                    times["synthesis_seconds"].get<double>() +
-                        times["certification_seconds"].get<double>(),
-                "interrupted continuous phase partition");
+        require_partition(times);
     }
 
     for (const auto &[phase, stale_stage, expected, aggregate] :
          {std::tuple{Phase::Synthesis, Stage::Positivity, "synthesis", "synthesis"},
+          std::tuple{Phase::Certification, Stage::Candidate, "certification", "certification"},
+          std::tuple{Phase::Setup, Stage::Solver, "setup", "certification"},
           std::tuple{Phase::Positivity, Stage::Parsing, "positivity", "certification"},
           std::tuple{Phase::FiniteMass, Stage::Solver, "finite_mass", "certification"}}) {
         result = run_supervised(
@@ -126,6 +130,7 @@ int main() {
                 "timeout failure stage must follow the active phase");
         require(result["statistics"]["termination"]["phase"] == aggregate,
                 "timeout aggregate phase must agree with its active interval");
+        require_partition(result["statistics"]["timing"]);
     }
 
     result = run_supervised(
@@ -155,10 +160,23 @@ int main() {
     PhaseClock frozen(state, monotonic_seconds() + 2);
     frozen.start();
     delay();
+    frozen.enter_phase(Phase::Certification);
+    const auto synthesized = frozen.snapshot();
+    delay();
+    frozen.enter_phase(Phase::Setup);
+    delay();
     frozen.enter_phase(Phase::Positivity);
+    delay();
+    frozen.enter_phase(Phase::FiniteMass);
+    delay();
+    frozen.enter_phase(Phase::Certification);
     delay();
     frozen.finish();
     const auto before = frozen.snapshot();
+    require(before.synthesis == synthesized.synthesis,
+            "backend preparation, setup, checks, and finalization must not accrue synthesis time");
+    require(before.certification() >= before.setup + before.positivity + before.finite_mass + 0.019,
+            "certification must include its generic preparation and finalization intervals");
     delay();
     const auto after = frozen.snapshot();
     require(before.synthesis == after.synthesis &&

@@ -195,8 +195,10 @@ def table_cells(tool, result):
             return ["TO", f"{synthesis:.6f}", "TO"]
         raise ValueError("Cannot identify the timeout phase: " + str(phase))
     stage = result.get("failure_stage") or stats["termination"]["phase"]
-    if stage == "setup":
-        stage = "synthesis"
+    if tool == "baseline" and stage in ("setup", "certification"):
+        termination = stats["termination"]
+        raise RuntimeError("Baseline certification did not complete: "
+                           + termination.get("detail", termination["reason"]))
     # Candidates cover the entire observation, including all sequential loops.
     candidates = stats["candidates"]
     if tool == "Epsum" and any(

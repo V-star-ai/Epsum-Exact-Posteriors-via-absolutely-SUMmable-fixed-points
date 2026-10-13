@@ -53,10 +53,11 @@ void timing_consistent(const json &result) {
               timing.at("synthesis_seconds").get<double>() +
                   timing.at("certification_seconds").get<double>(),
           "Internal phases do not partition total time.");
-    check(std::abs(timing.at("certification_seconds").get<double>() -
-                   timing.at("positivity_seconds").get<double>() -
-                   timing.at("finite_mass_seconds").get<double>()) < 1e-8,
-          "Certification time does not equal its two stages.");
+    check(timing.at("certification_seconds").get<double>() + 1e-12 >=
+              timing.at("positivity_seconds").get<double>() +
+                  timing.at("finite_mass_seconds").get<double>() +
+                  timing.at("runtime_setup_seconds").get<double>(),
+          "Certification time excludes a diagnostic interval.");
     check(result.at("failure_stage") == statistics.at("failure_stage"), "Failure stages disagree.");
     for (const auto &candidate : statistics.at("candidates")) {
         check(candidate.at("generation_seconds").get<double>() >= 0,
@@ -145,6 +146,7 @@ int main(int argc, char **argv) {
 import json
 import sys
 import time
+time.sleep(0.05)
 print(json.dumps({"ready": True}), flush=True)
 for line in sys.stdin:
     json.loads(line)
@@ -165,10 +167,48 @@ for line in sys.stdin:
         check(handoff.at("status") == "success", "Prepared positivity handoff failed.");
         timing_consistent(handoff);
         const auto &handoff_timing = handoff.at("statistics").at("timing");
-        check(handoff_timing.at("synthesis_seconds").get<double>() >= 0.14,
-              "Python candidate conversion was not charged to synthesis.");
+        check(handoff_timing.at("runtime_setup_seconds").get<double>() >= 0.049,
+              "Python initialization was not included in its setup interval.");
+        check(handoff_timing.at("certification_seconds").get<double>() >=
+                  handoff_timing.at("runtime_setup_seconds").get<double>() + 0.169,
+              "Backend setup and candidate conversion were not charged to certification.");
         check(handoff_timing.at("positivity_seconds").get<double>() >= 0.019,
               "The prepared positivity call was not charged to certification.");
+        check(handoff.at("statistics").at("candidates").at(0).at("certification")
+                      .at("seconds").get<double>() >=
+                  handoff_timing.at("runtime_setup_seconds").get<double>() + 0.169,
+              "Candidate certification time excludes backend setup or conversion.");
+
+        const auto waiting_adapter = temporary.program("waiting_positivity.py", R"PY(
+import json
+import sys
+import time
+print(json.dumps({"ready": True}), flush=True)
+json.loads(sys.stdin.readline())
+while True:
+    time.sleep(1)
+)PY");
+        staged.positivity_file = waiting_adapter.string();
+        staged.timeout_seconds = 1;
+        const auto conversion_timeout = redip::baseline::infer(
+            (programs / "deterministic_reset.pgcl").string(), staged);
+        check(conversion_timeout.at("status") == "timeout" &&
+                  conversion_timeout.at("failure_stage") == "certification",
+              "Conversion timeout has an incorrect status or failure stage.");
+        const auto &interrupted = conversion_timeout.at("statistics");
+        const auto &partial_timing = interrupted.at("timing");
+        check(partial_timing.at("total_seconds").get<double>() ==
+                  partial_timing.at("synthesis_seconds").get<double>() +
+                      partial_timing.at("certification_seconds").get<double>(),
+              "Interrupted conversion phases do not partition total time.");
+        check(interrupted.at("termination").at("phase") == "certification" &&
+                  interrupted.at("candidates").at(0).at("certification").at("decision") ==
+                      "interrupted" &&
+                  interrupted.at("candidates").at(0).at("certification").at("seconds")
+                          .get<double>() > 0 &&
+                  interrupted.at("timing").at("positivity_seconds") == 0 &&
+                  interrupted.at("timing").at("finite_mass_seconds") == 0,
+              "Conversion timeout was not attributed to the certification phase.");
 
         const auto small = run(programs / "deterministic_reset.pgcl", {0}, {0});
         failure(small, "notfound", "synthesis");

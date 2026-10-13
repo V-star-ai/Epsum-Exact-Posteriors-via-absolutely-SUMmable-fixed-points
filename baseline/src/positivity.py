@@ -153,7 +153,7 @@ def _epsum_root(coefficients, index):
 
 
 def _prepare(request):
-    """Complete format conversion before the certification timer starts."""
+    """Convert the candidate before invoking the positivity kernel."""
     if not isinstance(request, dict) or not isinstance(request.get("expression"), str):
         raise ValueError("Expected a JSON object with an expression string.")
     expression = sympy.sympify(request["expression"], locals={"RootOf": _epsum_root})
@@ -205,8 +205,8 @@ def _main():
                               "raw_result": "exception", "reason": f"{type(error).__name__}: {error}",
                               "seconds": 0.0}), flush=True)
             continue
-        # The native caller charges this preparation to synthesis and starts
-        # certification only after receiving this acknowledgement.
+        # Preparation belongs to certification; the acknowledgement separates
+        # format conversion from the positivity kernel's own timing.
         print(json.dumps({"prepared": True}), flush=True)
         command = sys.stdin.readline()
         if not command:

@@ -164,12 +164,12 @@ the inference worker to the completed algorithmic result. Executable startup,
 supervisor result transport, final JSON serialization and file writes are
 excluded. The API's `total_seconds` is the sum of `synthesis_seconds` and
 `certification_seconds`, accumulated across all candidates and sequential loops.
-Synthesis includes candidate reduction; certification includes the final exit
-restriction, any loop-free suffix after the last certification, and output
-construction. Loop-free work before later loops counts as synthesis; programs
-without loops use synthesis only. In the baseline, preparation and conversion
-before the positivity call count as synthesis; positivity, subsequent conversion
-and finite-mass checking count as certification.
+In both tools, synthesis ends when the reduced native candidate is ready,
+before candidate rendering or certification preparation. Certification includes
+the final exit restriction, any loop-free suffix after the last certification,
+and output construction. Loop-free work before later loops counts as synthesis;
+programs without loops use synthesis only. Baseline certification also includes
+Python initialization, candidate conversion, positivity, and finite-mass checking.
 
 The scripts use these API values without timing the process externally. CSV
 times have six decimal places; when all three time cells are numeric, the total

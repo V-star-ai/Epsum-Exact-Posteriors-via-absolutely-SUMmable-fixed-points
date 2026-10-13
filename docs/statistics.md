@@ -144,18 +144,24 @@ supervisor entry and also covers worker setup.
 | `timing` field | Meaning |
 | --- | --- |
 | `total_seconds` | Complete measured inference interval; exactly `synthesis_seconds + certification_seconds`. |
-| `synthesis_seconds` | Initial parsing and input construction, loop-free work before later loops, template and constraint construction, candidate solving and reduction, and preparation for subsequent searches. Programs without loops use synthesis only. Baseline positivity startup and input conversion also belong to this phase. |
-| `certification_seconds` | Certification after candidate reduction, including reporting, final exit/output construction and any loop-free suffix after the last certification. Baseline positivity, conversion to finite-mass input and finite-mass checking belong to this phase. |
+| `synthesis_seconds` | Initial parsing and input construction, loop-free work before later loops, template and constraint construction, candidate solving and reduction, and preparation for subsequent searches. Programs without loops use synthesis only. |
+| `certification_seconds` | Certification after native candidate reduction, including rendering, reporting, final exit/output construction and any loop-free suffix after the last certification. Baseline Python initialization, input conversion, positivity and finite-mass checking belong to this phase. |
 | `statistics_seconds` | Instrumented rendering, metadata construction/transport and supervisor processing. Parent and worker activities may overlap. |
 | `logging_seconds` | Optional parent-side serialization, writing and flushing of completed boundary log records; zero without a log. |
 
 The two phases form a continuous partition. Timing starts in synthesis, changes
-to certification once a candidate has been reduced (and, for the baseline,
-prepared for the positivity call), and changes back for another candidate search
-or preparation for a later loop. Rejection blocking belongs to synthesis.
+to certification once a native candidate has been reduced, before rendering or
+checker preparation, and changes back for another candidate search or preparation
+for a later loop. This boundary is the same in both tools. Rejection blocking
+belongs to synthesis.
 After the last certification, remaining exit/output construction, any loop-free
 suffix and cleanup stay in certification. Programs without loops remain in
 synthesis throughout.
+
+The baseline's `runtime_setup_seconds`, `positivity_seconds` and
+`finite_mass_seconds` are diagnostics within certification. Their sum need not
+equal `certification_seconds`, which also includes conversion, reporting and
+other work between the shared phase boundaries.
 
 Worker reporting and event construction are charged to the active phase.
 `statistics_seconds` and `logging_seconds` are separate diagnostics, not a third
@@ -165,7 +171,7 @@ disabled. The final result's serialization/write/close is excluded so that the
 returned object and final JSONL result remain identical.
 
 Phase totals retain interrupted work up to worker termination. Candidate
-request times plus setup do not exhaust synthesis: parsing, blocking and other
+request times plus template setup do not exhaust synthesis: parsing, blocking and other
 included work also consume time. Across benchmark repetitions, the runner
 selects one actual observation by median API-reported `total_seconds` and
 retains that observation's phase times. Missing measurements or unsuccessful

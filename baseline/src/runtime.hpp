@@ -17,7 +17,7 @@ double monotonic_seconds();
 struct DeadlineExceeded : std::runtime_error {
     DeadlineExceeded() : std::runtime_error("The global deadline elapsed.") {}
 };
-enum class Phase : int { None, Synthesis, Positivity, FiniteMass, Setup };
+enum class Phase : int { None, Synthesis, Certification, Positivity, FiniteMass, Setup };
 enum class Stage : int {
     None,
     Parsing,
@@ -35,13 +35,16 @@ enum class Stage : int {
 const char *stage_name(Stage);
 struct Timings {
     double synthesis = 0, positivity = 0, finite_mass = 0, setup = 0;
+    // Setup and the two checks are diagnostic subsets of certification.
+    double certification_total = 0;
     double certification() const {
-        return positivity + finite_mass;
+        return certification_total;
     }
 };
 struct ClockBank {
     std::atomic<int> active{0};
-    std::atomic<long long> started{0}, synthesis{0}, positivity{0}, finite_mass{0}, setup{0};
+    std::atomic<long long> started{0}, synthesis{0}, certification{0}, positivity{0}, finite_mass{0},
+        setup{0};
 };
 struct SharedClockState {
     std::atomic<unsigned long long> generation{0};

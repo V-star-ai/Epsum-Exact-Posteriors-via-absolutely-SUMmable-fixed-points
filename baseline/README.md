@@ -36,6 +36,10 @@ the contents.
 
 Both tools use the same benchmark programs and template bounds. Keeping synthesis
 fixed allows the comparison to focus on the different certification procedures.
+Both time synthesis through construction and reduction of the native candidate.
+Candidate rendering, Python initialization, conversion, and both baseline checks
+count as certification. Different certification decisions can cause the tools to
+perform different numbers of synthesis attempts.
 
 ## Positivity from Prodigy
 

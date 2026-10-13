@@ -27,6 +27,10 @@ long long monotonic_ticks() {
 double seconds(long long ticks) {
     return static_cast<double>(ticks) / 1e9;
 }
+bool is_certification_phase(Phase phase) {
+    return phase == Phase::Certification || phase == Phase::Positivity ||
+           phase == Phase::FiniteMass || phase == Phase::Setup;
+}
 } // namespace
 
 double monotonic_seconds() {
@@ -58,7 +62,9 @@ void PhaseClock::switch_phase(Phase phase) {
     const auto old_phase = static_cast<Phase>(previous.active.load());
     const auto elapsed = std::max(0LL, now - previous.started.load());
     next.synthesis.store(previous.synthesis.load() +
-                         (old_phase == Phase::Synthesis || old_phase == Phase::Setup ? elapsed : 0));
+                         (old_phase == Phase::Synthesis ? elapsed : 0));
+    next.certification.store(previous.certification.load() +
+                             (is_certification_phase(old_phase) ? elapsed : 0));
     next.positivity.store(previous.positivity.load() +
                           (old_phase == Phase::Positivity ? elapsed : 0));
     next.finite_mass.store(previous.finite_mass.load() +
@@ -81,12 +87,13 @@ Timings PhaseClock::snapshot(double at) const {
         now = std::min(now, finished);
     if (state_->run_started.load() == 0)
         return {};
-    long long synthesis, positivity, finite_mass, setup, started;
+    long long synthesis, certification, positivity, finite_mass, setup, started;
     Phase active;
     for (;;) {
         const auto before = state_->generation.load();
         const auto &bank = state_->banks[before % 2];
         synthesis = bank.synthesis.load();
+        certification = bank.certification.load();
         positivity = bank.positivity.load();
         finite_mass = bank.finite_mass.load();
         setup = bank.setup.load();
@@ -96,6 +103,8 @@ Timings PhaseClock::snapshot(double at) const {
             break;
     }
     const auto elapsed = std::max(0LL, now - started);
+    if (is_certification_phase(active))
+        certification += elapsed;
     switch (active) {
     case Phase::Synthesis:
         synthesis += elapsed;
@@ -107,13 +116,14 @@ Timings PhaseClock::snapshot(double at) const {
         finite_mass += elapsed;
         break;
     case Phase::Setup:
-        synthesis += elapsed;
         setup += elapsed;
         break;
+    case Phase::Certification:
     case Phase::None:
         break;
     }
-    return {seconds(synthesis), seconds(positivity), seconds(finite_mass), seconds(setup)};
+    return {seconds(synthesis), seconds(positivity), seconds(finite_mass), seconds(setup),
+            seconds(certification)};
 }
 const char *stage_name(Stage stage) {
     switch (stage) {
@@ -226,6 +236,8 @@ using Json = nlohmann::json;
 std::string failure_stage(Stage stage, Phase phase) {
     // The active interval owns a timeout even between detailed stage updates.
     switch (phase) {
+    case Phase::Certification:
+        return "certification";
     case Phase::Positivity:
         return "positivity";
     case Phase::FiniteMass:
@@ -279,7 +291,8 @@ class Record {
             block["status"] = "running";
             const auto &timing = event.at("timing");
             block_started_ = {timing.at("synthesis_seconds"), timing.at("positivity_seconds"),
-                              timing.at("finite_mass_seconds"), timing.at("runtime_setup_seconds")};
+                              timing.at("finite_mass_seconds"), timing.at("runtime_setup_seconds"),
+                              timing.at("certification_seconds")};
         } else if (type == "block_finished") {
             value_["blocks"].at(data.at("index").get<size_t>()).update(data);
             active_block_.reset();
@@ -578,8 +591,7 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         else if (!payload.contains("failure_stage") || payload["failure_stage"].is_null())
             payload["failure_stage"] = failed;
         termination["phase"] = payload.at("status") == "success" ? "none"
-                               : phase == static_cast<int>(Phase::Positivity) ||
-                                         phase == static_cast<int>(Phase::FiniteMass)
+                               : is_certification_phase(static_cast<Phase>(phase))
                                    ? "certification"
                                    : "synthesis";
         termination["stage"] = stage_name(stage);
