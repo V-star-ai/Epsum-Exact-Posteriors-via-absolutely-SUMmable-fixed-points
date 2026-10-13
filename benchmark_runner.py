@@ -3,6 +3,7 @@
 
 import csv
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 import io
 import json
 import math
@@ -13,7 +14,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import time
 
 PROJECT = Path(__file__).resolve().parent
 TIMEOUT = 60
@@ -129,14 +129,12 @@ def run_once(tool, entry):
                "--numerator", ",".join(map(str, entry["numerator_degrees"])),
                "--denominator", ",".join(map(str, entry["denominator_degrees"])),
                "--timeout", str(TIMEOUT)]
-    started = time.perf_counter()
     process = subprocess.Popen(command, cwd=PROJECT, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, text=True, encoding="utf-8",
                                start_new_session=True)
     try:
         # Allow native timeout reporting to finish; a broken invocation stops the run.
         stdout, stderr = process.communicate(timeout=TIMEOUT + 2)
-        elapsed = time.perf_counter() - started
     finally:
         stop_process_tree(process)
     try:
@@ -146,6 +144,7 @@ def run_once(tool, entry):
                 or status not in ("success", "notfound", "unknown", "timeout")
                 or process.returncode != (0 if status == "success" else 1)):
             raise ValueError("invalid API result")
+        phase_seconds(result)
     except (ValueError, KeyError, TypeError) as error:
         raise RuntimeError(tool + "/" + entry["name"] + ": invalid API result. "
                            + stderr.strip()) from error
@@ -154,54 +153,77 @@ def run_once(tool, entry):
     if termination.get("reason") == "runtime_error":
         raise RuntimeError(tool + "/" + entry["name"] + ": "
                            + termination.get("detail", "Inference runtime error."))
-    return elapsed, result
+    return result
 
 
-def table_cells(tool, elapsed, result):
-    stats = result["statistics"]
-    timing = stats["timing"]
-    synthesis = timing["synthesis_seconds"]
-    certification = timing["polydisc_seconds" if tool == "Epsum" else "certification_seconds"]
+def phase_seconds(result):
+    """Read and validate the API's complete internal timing partition."""
+    timing = result["statistics"]["timing"]
+    total, synthesis, certification = (
+        timing[key] for key in ("total_seconds", "synthesis_seconds", "certification_seconds"))
     if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0
-           for value in (elapsed, synthesis, certification)):
+           for value in (total, synthesis, certification)):
         raise ValueError("Invalid timing value.")
-    cells = [f"{elapsed:.6f}", f"{synthesis:.6f}" if synthesis > 0 else "-",
+    if not math.isclose(total, synthesis + certification, rel_tol=1e-12, abs_tol=1e-9):
+        raise ValueError("API phase times do not add up to total time.")
+    return total, synthesis, certification
+
+
+def display_total(cells):
+    """Keep displayed numeric phases additive after rounding to microseconds."""
+    try:
+        cells[0] = f"{Decimal(cells[1]) + Decimal(cells[2]):.6f}"
+    except InvalidOperation:
+        pass  # A phase label leaves the API total unchanged.
+    return cells
+
+
+def table_cells(tool, result):
+    stats = result["statistics"]
+    total, synthesis, certification = phase_seconds(result)
+    cells = [f"{total:.6f}", f"{synthesis:.6f}" if synthesis > 0 else "-",
              f"{certification:.6f}" if certification > 0 else "-"]
     status = result["status"]
     if status == "success":
-        return cells
+        return display_total(cells)
+    # Timeout labels follow the active timing phase, not a concrete failure stage.
+    if status == "timeout":
+        phase = stats["termination"]["phase"]
+        if phase == "synthesis":
+            return ["TO", "TO", "-"]
+        if phase == "certification":
+            return ["TO", f"{synthesis:.6f}", "TO"]
+        raise ValueError("Cannot identify the timeout phase: " + str(phase))
     stage = result.get("failure_stage") or stats["termination"]["phase"]
+    if stage == "setup":
+        stage = "synthesis"
     # Candidates cover the entire observation, including all sequential loops.
     candidates = stats["candidates"]
-    if tool == "Epsum" and status != "timeout" and any(
+    if tool == "Epsum" and any(
             c.get("certification", {}).get("decision") in ("has_zero", "unknown")
             for c in candidates):
-        stage = "polydisc"
-    certification_stages = (("polydisc",) if tool == "Epsum"
-                            else ("positivity", "finite_mass", "setup"))
+        stage = "certification"
+    certification_stages = (("certification",) if tool == "Epsum"
+                            else ("positivity", "finite_mass"))
     if stage not in ("synthesis",) + certification_stages:
         raise ValueError("Cannot identify the unsuccessful stage: " + str(stage))
-    # Timeout labels follow the final active phase, regardless of earlier work.
-    if status == "timeout":
-        return ["TO", "TO", "-"] if stage == "synthesis" else [
-            "TO", f"{synthesis:.6f}", "TO"]
     if not candidates:
         return [cells[0], "fail", "-"]
     cells[1] = f"{synthesis:.6f}"
     if tool == "Epsum":
-        if stage == "polydisc":
+        if stage == "certification":
             cells[2] = "fail"
     else:
         # Collect every failed check once; pending and unentered checks do not count.
         failed = {check for check in ("positivity", "finite_mass")
                   if any(c.get(check, {}).get("decision") == "unknown" for c in candidates)}
         if stage in certification_stages:
-            failed.add("positivity" if stage == "setup" else stage)
+            failed.add(stage)
         if failed:
             cells[2] = ", ".join(label for check, label in (
                 ("positivity", "positivity fail"), ("finite_mass", "finite mass fail"))
                 if check in failed)
-    return cells
+    return display_total(cells)
 
 
 def write_table(path, rows):
@@ -247,11 +269,10 @@ def main():
                 done += 1
                 progress(done, total)
             # Select one complete observation, never separate phase medians.
-            elapsed, result = sorted(runs, key=lambda run: run[0])[REPETITIONS // 2]
-            cells = table_cells(tool, elapsed, result)
+            result = sorted(runs, key=lambda run: phase_seconds(run)[0])[REPETITIONS // 2]
+            cells = table_cells(tool, result)
             document = dict(result)
-            document["total_seconds"] = elapsed
-            document["run_total_seconds"] = [run[0] for run in runs]
+            document["run_total_seconds"] = [phase_seconds(run)[0] for run in runs]
             path = directories[tool] / (entry["source"] + "-" + entry["name"] + ".json")
             atomic_write(path, json.dumps(document, indent=2, allow_nan=False) + "\n")
             offset = 2 + tool_index * 3

@@ -49,6 +49,10 @@ void timing_consistent(const json &result) {
         check(seconds.is_number() && seconds.get<double>() >= 0 &&
                   std::isfinite(seconds.get<double>()),
               "Invalid timing: " + name);
+    check(timing.at("total_seconds").get<double>() ==
+              timing.at("synthesis_seconds").get<double>() +
+                  timing.at("certification_seconds").get<double>(),
+          "Internal phases do not partition total time.");
     check(std::abs(timing.at("certification_seconds").get<double>() -
                    timing.at("positivity_seconds").get<double>() -
                    timing.at("finite_mass_seconds").get<double>()) < 1e-8,
@@ -136,6 +140,35 @@ int main(int argc, char **argv) {
               "Finite occupation mass was not recorded exactly.");
         timing_consistent(reset);
         fixed_dense_search(reset, {3}, {0});
+
+        const auto adapter = temporary.program("timed_positivity.py", R"PY(
+import json
+import sys
+import time
+print(json.dumps({"ready": True}), flush=True)
+for line in sys.stdin:
+    json.loads(line)
+    time.sleep(0.15)
+    print(json.dumps({"prepared": True}), flush=True)
+    assert json.loads(sys.stdin.readline()) == {"check": True}
+    started = time.monotonic()
+    time.sleep(0.02)
+    print(json.dumps({"decision": "accepted", "reason": "test adapter",
+                      "seconds": time.monotonic() - started}), flush=True)
+)PY");
+        InferenceOptions staged;
+        staged.numerator_degrees = {3};
+        staged.denominator_degrees = {0};
+        staged.positivity_file = adapter.string();
+        const auto handoff = redip::baseline::infer(
+            (programs / "deterministic_reset.pgcl").string(), staged);
+        check(handoff.at("status") == "success", "Prepared positivity handoff failed.");
+        timing_consistent(handoff);
+        const auto &handoff_timing = handoff.at("statistics").at("timing");
+        check(handoff_timing.at("synthesis_seconds").get<double>() >= 0.14,
+              "Python candidate conversion was not charged to synthesis.");
+        check(handoff_timing.at("positivity_seconds").get<double>() >= 0.019,
+              "The prepared positivity call was not charged to certification.");
 
         const auto small = run(programs / "deterministic_reset.pgcl", {0}, {0});
         failure(small, "notfound", "synthesis");

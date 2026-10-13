@@ -32,7 +32,6 @@ struct LoopResult {
 RationalFunction transform(const std::vector<std::string> &variables,
                            const std::vector<frontend::Instruction> &instructions,
                            const RationalFunction &input, PhaseClock &clock) {
-    auto phase = clock.phase(Phase::Synthesis);
     clock.set_stage(Stage::Transformation);
     Transformer transformer(input.ring(), variables);
     auto output = transformer.transform(instructions, input).reduced();
@@ -116,6 +115,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
                   const RationalFunction &input, size_t block_id, const std::vector<int> &n,
                   const std::vector<int> &d, PhaseClock &clock, Certifier &certifier,
                   SearchState &state) {
+    clock.enter_phase(Phase::Synthesis);
     const size_t search_id = state.searches++;
     clock.begin_search(search_id);
     std::optional<RationalTemplate> templ;
@@ -123,7 +123,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     const double setup_started = clock.snapshot().first;
     clock.event("search_started", {{"search", search_id}, {"block", block_id}});
     {
-        auto phase = clock.phase(Phase::Synthesis);
         clock.set_stage(Stage::Template);
         templ.emplace(make_template(variables.size(), n, d));
     }
@@ -135,7 +134,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     ConstraintStatistics raw;
     std::optional<ConstraintSystem> system;
     {
-        auto phase = clock.phase(Phase::Synthesis);
         clock.set_stage(Stage::Transformation);
         std::vector<int> indices(variables.size());
         std::iota(indices.begin(), indices.end(), 0);
@@ -161,7 +159,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     clock.add_statistics_seconds(monotonic_seconds() - statistics_started);
     clock.event("constraints_ready", {{"search", search_id}, {"preprocessed", std::move(summary)}});
     {
-        auto phase = clock.phase(Phase::Synthesis);
         clock.set_stage(Stage::Solver);
         solver = std::make_unique<CandidateSolver>(*templ, *system, clock.deadline());
         solver->set_check_observer([&clock](const SolverCheckStatistics &checks) {
@@ -179,7 +176,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         CandidateResult generated;
         const double generation_started = monotonic_seconds();
         {
-            auto phase = clock.phase(Phase::Synthesis);
             clock.set_stage(Stage::Solver);
             ++calls;
             clock.begin_candidate_request();
@@ -196,6 +192,9 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
             clock.event("search_finished", std::move(summary));
             return {generated.status == "unsat" ? "notfound" : generated.status, {}, {}};
         }
+        // Instantiation has reduced the candidate. Everything until the next
+        // synthesis attempt, including the final exit measure, is certification.
+        clock.enter_phase(Phase::Certification);
         const size_t candidate_id = state.candidates++;
         clock.set_stage(Stage::Candidate);
         const double render_started = monotonic_seconds();
@@ -218,11 +217,8 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         clock.set_stage(Stage::Certification);
         clock.begin_certification();
         const double certification_started = monotonic_seconds();
-        {
-            auto phase = clock.phase(Phase::Polydisc);
-            decision = certifier.certify(candidate->denominator, clock.deadline(),
-                                         solver->existing_context());
-        }
+        decision = certifier.certify(candidate->denominator, clock.deadline(),
+                                     solver->existing_context());
         const double seconds = monotonic_seconds() - certification_started;
         clock.set_stage(Stage::Candidate);
         const double report_started = monotonic_seconds();
@@ -241,7 +237,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         if (decision == Decision::zero_free) {
             std::optional<RationalFunction> posterior;
             {
-                auto phase = clock.phase(Phase::Synthesis);
                 clock.set_stage(Stage::Exit);
                 Transformer exit(candidate->ring(), variables);
                 posterior = (*candidate - exit.restrict(*candidate, block.guard)).reduced();
@@ -252,7 +247,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
             return {"success", rendered, std::move(posterior)};
         }
         {
-            auto phase = clock.phase(Phase::Synthesis);
+            clock.enter_phase(Phase::Synthesis);
             clock.set_stage(Stage::Blocking);
             solver->block_candidate(candidate->numerator, candidate->denominator);
         }
@@ -315,7 +310,15 @@ InferenceResult infer_worker(const std::string &program_file, const std::vector<
     });
     SearchState state;
     std::optional<std::string> certificate;
+    size_t last_loop = 0;
+    for (size_t index = 0; index < blocks.size(); ++index)
+        if (blocks[index].is_loop())
+            last_loop = index;
     for (size_t index = 0; index < blocks.size(); ++index) {
+        // A prefix of a later loop belongs to its synthesis. A suffix after
+        // the final certified loop remains in the final certification interval.
+        if (index <= last_loop)
+            clock.enter_phase(Phase::Synthesis);
         clock.check_deadline();
         const auto &block = blocks[index];
         clock.event("block_started", {{"index", index}, {"input", posterior}});

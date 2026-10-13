@@ -54,6 +54,11 @@ class PositivityProcess {
             throw std::runtime_error("The positivity worker returned no response.");
         return json::parse(line, line + count);
     }
+    void send(const json &request) {
+        const auto line = request.dump() + '\n';
+        if (fwrite(line.data(), 1, line.size(), input_) != line.size() || fflush(input_) != 0)
+            throw std::runtime_error("Cannot send the positivity query.");
+    }
     void close() noexcept {
         if (input_) {
             fclose(input_);
@@ -126,10 +131,12 @@ class PositivityProcess {
     const json &metadata() const {
         return metadata_;
     }
-    json check(const std::string &expression) {
-        const auto line = json{{"expression", expression}}.dump() + '\n';
-        if (fwrite(line.data(), 1, line.size(), input_) != line.size() || fflush(input_) != 0)
-            throw std::runtime_error("Cannot send the positivity query.");
+    json prepare(const std::string &expression) {
+        send({{"expression", expression}});
+        return receive();
+    }
+    json check() {
+        send({{"check", true}});
         return receive();
     }
 };
@@ -176,7 +183,6 @@ json finite_mass(const RationalFunction &candidate, double deadline) {
 RationalFunction transform(const std::vector<std::string> &variables,
                            const std::vector<frontend::Instruction> &instructions,
                            const RationalFunction &input, PhaseClock &clock) {
-    auto phase = clock.phase(Phase::Synthesis);
     clock.set_stage(Stage::Transformation);
     Transformer transformer(input.ring(), variables);
     auto output = transformer.transform(instructions, input).reduced();
@@ -221,6 +227,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
                   const RationalFunction &input, size_t block_id, const std::vector<int> &n,
                   const std::vector<int> &d, PhaseClock &clock, const InferenceOptions &options,
                   std::unique_ptr<PositivityProcess> &positivity, SearchState &state) {
+    clock.enter_phase(Phase::Synthesis);
     const size_t search_id = state.searches++;
     clock.begin_search(search_id);
     std::optional<RationalTemplate> templ;
@@ -228,7 +235,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     const double setup_started = clock.snapshot().synthesis;
     clock.event("search_started", {{"search", search_id}, {"block", block_id}});
     {
-        auto phase = clock.phase(Phase::Synthesis);
+        clock.enter_phase(Phase::Synthesis);
         clock.set_stage(Stage::Template);
         templ.emplace(make_template(variables.size(), n, d));
     }
@@ -240,7 +247,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     ConstraintStatistics raw;
     std::optional<ConstraintSystem> system;
     {
-        auto phase = clock.phase(Phase::Synthesis);
+        clock.enter_phase(Phase::Synthesis);
         clock.set_stage(Stage::Transformation);
         std::vector<int> indices(variables.size());
         std::iota(indices.begin(), indices.end(), 0);
@@ -265,7 +272,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     clock.add_statistics_seconds(monotonic_seconds() - statistics_started);
     clock.event("constraints_ready", {{"search", search_id}, {"preprocessed", std::move(summary)}});
     {
-        auto phase = clock.phase(Phase::Synthesis);
+        clock.enter_phase(Phase::Synthesis);
         clock.set_stage(Stage::Solver);
         solver = std::make_unique<CandidateSolver>(*templ, *system, clock.deadline());
         solver->set_check_observer([&clock](const SolverCheckStatistics &checks) {
@@ -281,7 +288,7 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     CandidateResult generated;
     const double generation_started = monotonic_seconds();
     {
-        auto phase = clock.phase(Phase::Synthesis);
+        clock.enter_phase(Phase::Synthesis);
         clock.set_stage(Stage::Solver);
         clock.begin_candidate_request();
         generated = solver->next_candidate();
@@ -320,16 +327,18 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
                  {"certification", {{"decision", "pending"}, {"seconds", nullptr}}}});
     if (!positivity) {
         clock.set_stage(Stage::Setup);
-        auto phase = clock.phase(Phase::Setup);
+        clock.enter_phase(Phase::Setup);
         positivity = std::make_unique<PositivityProcess>(options);
         clock.event("positivity_runtime", positivity->metadata());
+        clock.enter_phase(Phase::Synthesis);
     }
+    clock.set_stage(Stage::Candidate);
+    const auto prepared = positivity->prepare(rendered);
     clock.check_deadline();
-    clock.begin_certification();
     const double certification_started = clock.snapshot().certification();
     auto certify_stage = [&](Phase kind, Stage stage, auto &&check) {
         clock.set_stage(stage);
-        auto phase = clock.phase(kind);
+        clock.enter_phase(kind);
         const double started = monotonic_seconds();
         auto result = check();
         if (result.contains("seconds"))
@@ -337,8 +346,18 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
         result["seconds"] = monotonic_seconds() - started;
         return result;
     };
-    auto positive = certify_stage(Phase::Positivity, Stage::Positivity,
-                                  [&] { return positivity->check(rendered); });
+    json positive;
+    if (prepared.value("prepared", false)) {
+        clock.begin_certification();
+        positive = certify_stage(Phase::Positivity, Stage::Positivity,
+                                 [&] { return positivity->check(); });
+    } else {
+        // A conversion error retains the original inconclusive outcome without
+        // charging its preparation to certification.
+        positive = prepared;
+        positive.erase("prepared");
+        positive["kernel_seconds"] = 0.0;
+    }
     clock.event("candidate_decision", {{"index", candidate_id}, {"positivity", positive}});
     clock.check_deadline();
     json mass = {{"decision", "not_run"}, {"seconds", nullptr}};
@@ -371,7 +390,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
     }
     std::optional<RationalFunction> posterior;
     {
-        auto phase = clock.phase(Phase::Synthesis);
         clock.set_stage(Stage::Exit);
         Transformer exit(candidate->ring(), variables);
         posterior = (*candidate - exit.restrict(*candidate, block.guard)).reduced();
@@ -422,14 +440,18 @@ json worker(const std::string &program_file, const InferenceOptions &options, Ph
     SearchState state;
     std::unique_ptr<PositivityProcess> positivity;
     std::optional<std::string> certificate;
+    size_t loops_remaining = loop_count;
     for (size_t index = 0; index < blocks.size(); ++index) {
-        clock.check_deadline();
         const auto &block = blocks[index];
+        if (loops_remaining > 0)
+            clock.enter_phase(Phase::Synthesis);
+        clock.check_deadline();
         clock.event("block_started", {{"index", index}, {"input", posterior}});
         const auto started = clock.snapshot();
         std::optional<std::string> block_certificate;
         std::string status = "success", failure, reason;
         if (block.is_loop()) {
+            --loops_remaining;
             auto result = search(program.variables, block, distribution, index, numerator,
                                  denominator, clock, options, positivity, state);
             status = result.status;

@@ -1,5 +1,6 @@
 #include "runtime.hpp"
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -38,7 +39,7 @@ int main() {
         [](PhaseClock &clock) {
             for (const auto phase :
                  {Phase::Setup, Phase::Synthesis, Phase::Positivity, Phase::FiniteMass}) {
-                auto guard = clock.phase(phase);
+                clock.enter_phase(phase);
                 delay();
             }
             return success(clock);
@@ -53,6 +54,10 @@ int main() {
                 timing["positivity_seconds"].get<double>() +
                     timing["finite_mass_seconds"].get<double>(),
             "certification sum");
+    require(timing["total_seconds"].get<double>() ==
+                timing["synthesis_seconds"].get<double>() +
+                    timing["certification_seconds"].get<double>(),
+            "continuous phase partition");
     std::ifstream stream(log);
     std::string line;
     json last;
@@ -69,7 +74,7 @@ int main() {
             [=](PhaseClock &clock) -> json {
                 begin_candidate(clock);
                 if (phase == Phase::FiniteMass) {
-                    auto guard = clock.phase(Phase::Positivity);
+                    clock.enter_phase(Phase::Positivity);
                     clock.set_stage(Stage::Positivity);
                     delay();
                     clock.event("candidate_decision",
@@ -77,7 +82,7 @@ int main() {
                                  {"positivity", {{"decision", "accepted"}, {"seconds", 0.01}}}});
                 }
                 clock.set_stage(stage);
-                auto guard = clock.phase(phase);
+                clock.enter_phase(phase);
                 for (;;)
                     pause();
             },
@@ -99,12 +104,96 @@ int main() {
                     times["positivity_seconds"].get<double>() +
                         times["finite_mass_seconds"].get<double>(),
                 "interrupted certification sum");
+        require(times["total_seconds"].get<double>() ==
+                    times["synthesis_seconds"].get<double>() +
+                        times["certification_seconds"].get<double>(),
+                "interrupted continuous phase partition");
     }
+
+    for (const auto &[phase, stale_stage, expected, aggregate] :
+         {std::tuple{Phase::Synthesis, Stage::Positivity, "synthesis", "synthesis"},
+          std::tuple{Phase::Positivity, Stage::Parsing, "positivity", "certification"},
+          std::tuple{Phase::FiniteMass, Stage::Solver, "finite_mass", "certification"}}) {
+        result = run_supervised(
+            [=](PhaseClock &clock) -> json {
+                clock.set_stage(stale_stage);
+                clock.enter_phase(phase);
+                for (;;)
+                    pause();
+            },
+            0.1);
+        require(result["status"] == "timeout" && result["failure_stage"] == expected,
+                "timeout failure stage must follow the active phase");
+        require(result["statistics"]["termination"]["phase"] == aggregate,
+                "timeout aggregate phase must agree with its active interval");
+    }
+
+    result = run_supervised(
+        [](PhaseClock &clock) {
+            delay();
+            clock.enter_phase(Phase::Positivity);
+            delay();
+            clock.enter_phase(Phase::Synthesis);
+            delay();
+            clock.enter_phase(Phase::FiniteMass);
+            delay();
+            auto value = success(clock);
+            // Result preparation remains in the last certification interval.
+            delay();
+            return value;
+        },
+        2);
+    const auto &partition = result["statistics"]["timing"];
+    require(partition["synthesis_seconds"].get<double>() >= 0.019, "resumed synthesis interval");
+    require(partition["finite_mass_seconds"].get<double>() >= 0.019, "final certification tail");
+    require(partition["total_seconds"].get<double>() ==
+                partition["synthesis_seconds"].get<double>() +
+                    partition["certification_seconds"].get<double>(),
+            "alternating phase partition");
+
+    SharedClockState state;
+    PhaseClock frozen(state, monotonic_seconds() + 2);
+    frozen.start();
+    delay();
+    frozen.enter_phase(Phase::Positivity);
+    delay();
+    frozen.finish();
+    const auto before = frozen.snapshot();
+    delay();
+    const auto after = frozen.snapshot();
+    require(before.synthesis == after.synthesis &&
+                before.certification() == after.certification(),
+            "completed internal clock must exclude later transport");
+    const double elapsed = static_cast<double>(state.run_finished.load() - state.run_started.load()) / 1e9;
+    require(std::abs(before.synthesis + before.certification() - elapsed) < 1e-12,
+            "phase intervals must cover every internal clock tick");
+
+    SharedClockState expired_state;
+    PhaseClock expired(expired_state, monotonic_seconds() + 0.005);
+    expired.start();
+    delay();
+    expired.enter_phase(Phase::Positivity);
+    const auto expired_timing = expired.snapshot();
+    const auto expired_generation = expired_state.generation.load();
+    require(expired_state.banks[expired_generation % 2].active.load() ==
+                static_cast<int>(Phase::Synthesis) &&
+                expired_timing.synthesis > 0 && expired_timing.certification() == 0,
+            "a phase switch after the deadline must preserve the interrupted phase");
+
+    result = run_supervised(
+        [](PhaseClock &clock) {
+            delay();
+            return success(clock);
+        },
+        std::numeric_limits<double>::max());
+    require(result["status"] == "success" &&
+                result["statistics"]["timing"]["total_seconds"].get<double>() >= 0.009,
+            "large finite timeout must not overflow the phase clock");
 
     result = run_supervised(
         [](PhaseClock &clock) -> json {
             clock.set_stage(Stage::FiniteMass);
-            auto phase = clock.phase(Phase::FiniteMass);
+            clock.enter_phase(Phase::FiniteMass);
             throw std::runtime_error("finite mass service error");
         },
         1);
@@ -125,7 +214,7 @@ int main() {
     result = run_supervised(
         [=](PhaseClock &clock) -> json {
             clock.set_stage(Stage::Positivity);
-            auto phase = clock.phase(Phase::Positivity);
+            clock.enter_phase(Phase::Positivity);
             const auto child = fork();
             if (child < 0)
                 throw std::runtime_error("test child fork");

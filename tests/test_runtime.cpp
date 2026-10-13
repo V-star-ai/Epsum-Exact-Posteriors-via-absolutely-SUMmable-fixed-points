@@ -5,6 +5,8 @@
 #include "driver/runtime.hpp"
 #include <cassert>
 #include <chrono>
+#include <cmath>
+#include <cstdlib>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
@@ -15,6 +17,48 @@
 #include <unistd.h>
 using namespace redip::driver;
 using nlohmann::json;
+static void check_timing(const json &result) {
+    const auto &timing = result.at("statistics").at("timing");
+    const double synthesis = timing.at("synthesis_seconds").get<double>();
+    const double certification = timing.at("certification_seconds").get<double>();
+    assert(synthesis >= 0 && certification >= 0);
+    assert(timing.at("total_seconds").get<double>() == synthesis + certification);
+}
+static void check_continuous_clock() {
+    SharedClockState state;
+    PhaseClock clock(state, monotonic_seconds() + 2);
+    clock.set_observer([](const json &) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    });
+    clock.begin_run();
+    clock.event("configuration", json::object());
+    const auto first = clock.snapshot();
+    assert(first.first > 0.005 && first.second == 0);
+    clock.enter_phase(Phase::Certification);
+    clock.event("configuration", json::object());
+    const auto second = clock.snapshot();
+    assert(second.first >= first.first && second.second > 0.005);
+    clock.enter_phase(Phase::Synthesis);
+    clock.event("configuration", json::object());
+    const auto third = clock.snapshot();
+    assert(third.first - second.first > 0.005 && third.second >= second.second);
+    clock.enter_phase(Phase::Certification);
+    clock.event("configuration", json::object());
+    clock.finish_run();
+    const auto finished = clock.snapshot();
+    assert(finished.first >= third.first && finished.second - third.second > 0.005);
+    const auto elapsed = state.finished.load() - state.begun.load();
+    assert(std::llabs(std::llround((finished.first + finished.second) * 1e9) - elapsed) <= 1);
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    assert(clock.snapshot() == finished);
+    SharedClockState expired;
+    PhaseClock late(expired, monotonic_seconds() + 0.01);
+    late.begin_run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    late.enter_phase(Phase::Certification);
+    const auto interrupted = late.snapshot();
+    assert(interrupted.first > 0 && interrupted.second == 0);
+}
 static json completed(PhaseClock &clock) {
     clock.set_stage(Stage::Complete);
     return {{"status", "success"}, {"certificate", "1"}, {"posterior", "1"}};
@@ -50,6 +94,7 @@ static std::pair<int, std::string> cli_call(const std::vector<std::string> &argu
     return {WIFEXITED(status) ? WEXITSTATUS(status) : -1, diagnostic};
 }
 int main() {
+    check_continuous_clock();
     assert(parse_degrees("0, 2,+3") == std::vector<int>({0, 2, 3}));
     assert(parse_memory_limit("0") == 0);
     assert(parse_memory_limit("8192") == size_t(8192) * 1024 * 1024);
@@ -82,39 +127,56 @@ int main() {
     }
     auto result = run_supervised(
         [](PhaseClock &clock) {
-            {
-                auto phase = clock.phase(Phase::Synthesis);
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            }
-            {
-                auto phase = clock.phase(Phase::Polydisc);
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            }
+            clock.enter_phase(Phase::Synthesis);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            clock.enter_phase(Phase::Certification);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
             return completed(clock);
         },
         2);
     assert(result.size() == 5 && result["status"] == "success");
     assert(result["schema_version"] == 2);
+    check_timing(result);
     assert(result["statistics"]["sampled_peak_rss_mib"].is_null());
     assert(result["statistics"]["timing"]["synthesis_seconds"].get<double>() >= 0.009);
-    assert(result["statistics"]["timing"]["polydisc_seconds"].get<double>() >= 0.009);
-    for (const auto phase : {Phase::Synthesis, Phase::Polydisc}) {
+    assert(result["statistics"]["timing"]["certification_seconds"].get<double>() >= 0.009);
+    for (const auto phase : {Phase::Synthesis, Phase::Certification}) {
         const double start = monotonic_seconds();
         result = run_supervised(
             [phase](PhaseClock &clock) -> json {
-                auto guard = clock.phase(phase);
+                clock.enter_phase(phase);
                 for (;;)
                     pause();
             },
             0.05);
         assert(result["status"] == "timeout");
-        const auto active = phase == Phase::Synthesis ? "synthesis_seconds" : "polydisc_seconds";
-        const auto inactive = phase == Phase::Synthesis ? "polydisc_seconds" : "synthesis_seconds";
+        const auto active = phase == Phase::Synthesis ? "synthesis_seconds" : "certification_seconds";
+        const auto inactive = phase == Phase::Synthesis ? "certification_seconds" : "synthesis_seconds";
         assert(result["statistics"]["timing"][active].get<double>() > 0.01 &&
                result["statistics"]["timing"][active].get<double>() <= 0.05);
-        assert(result["statistics"]["timing"][inactive] == 0);
+        if (phase == Phase::Synthesis)
+            assert(result["statistics"]["timing"][inactive] == 0);
+        else
+            assert(result["statistics"]["timing"][inactive].get<double>() > 0);
+        check_timing(result);
         assert(monotonic_seconds() - start < 1);
     }
+    result = run_supervised(
+        [](PhaseClock &clock) {
+            clock.enter_phase(Phase::Certification);
+            struct Cleanup {
+                ~Cleanup() {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+            } cleanup;
+            auto output = completed(clock);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            output["certificate"] = "1";
+            return output;
+        },
+        2);
+    check_timing(result);
+    assert(result["statistics"]["timing"]["certification_seconds"].get<double>() > 0.015);
     bool invalid = false;
     try {
         run_supervised([](PhaseClock &) -> json { throw std::invalid_argument("invalid input"); },
@@ -152,15 +214,16 @@ int main() {
     assert(result["certificate"].get<std::string>().size() == 200000);
     result = run_supervised(
         [](PhaseClock &clock) -> json {
-            auto phase = clock.phase(Phase::Synthesis);
+            clock.enter_phase(Phase::Synthesis);
             throw redip::CapacityError("Exact exponent capacity exceeded in test.");
         },
         2);
     assert(result.size() == 5 && result["status"] == "unknown");
+    check_timing(result);
     assert(result["certificate"].is_null() && result["posterior"].is_null());
     result = run_supervised(
         [](PhaseClock &clock) -> json {
-            auto phase = clock.phase(Phase::Synthesis);
+            clock.enter_phase(Phase::Synthesis);
             std::vector<unsigned char> memory(256 * 1024 * 1024, 1);
             for (;;)
                 pause();
@@ -168,7 +231,7 @@ int main() {
         3, 64 * 1024 * 1024);
     assert(result.size() == 5 && result["status"] == "unknown");
     assert(result["statistics"]["timing"]["synthesis_seconds"].get<double>() > 0 &&
-           result["statistics"]["timing"]["polydisc_seconds"] == 0);
+           result["statistics"]["timing"]["certification_seconds"] == 0);
     assert(result["statistics"]["sampled_peak_rss_mib"].get<double>() > 64);
     result = run_supervised(
         [](PhaseClock &clock) -> json {
@@ -177,7 +240,7 @@ int main() {
             clock.set_stage(Stage::Solver);
             clock.begin_candidate_request();
             clock.set_smt_checks(1, 0);
-            auto phase = clock.phase(Phase::Synthesis);
+            clock.enter_phase(Phase::Synthesis);
             for (;;)
                 pause();
         },
@@ -263,7 +326,7 @@ int main() {
             clock.begin_certification();
             clock.set_certification_stage(
                 static_cast<int>(redip::certification::Method::nra_direct));
-            auto phase = clock.phase(Phase::Polydisc);
+            clock.enter_phase(Phase::Certification);
             for (;;)
                 pause();
         },

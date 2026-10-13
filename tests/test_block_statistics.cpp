@@ -51,22 +51,20 @@ int main() {
     records.interrupt_block("timeout", 1, 1);
     assert(blocks[1].at("status") == "unknown");
 
-    for (const auto phase : {Phase::Synthesis, Phase::Polydisc}) {
+    for (const auto phase : {Phase::Synthesis, Phase::Certification}) {
         const auto result = run_supervised(
             [phase](PhaseClock &clock) -> json {
                 clock.event("blocks_planned", plan());
                 clock.event("input_ready", {{"distribution", "1"}, {"synthesis_seconds", 0}});
                 clock.event("block_started", {{"index", 0}, {"input", "1"}});
                 const auto start = clock.snapshot();
-                {
-                    auto guard = clock.phase(Phase::Synthesis);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                }
+                clock.enter_phase(Phase::Synthesis);
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 const auto end = clock.snapshot();
                 clock.event("block_finished", finished(0, end.first - start.first, 0));
                 clock.event("block_started", {{"index", 1}, {"input", "X"}});
                 clock.set_stage(phase == Phase::Synthesis ? Stage::Solver : Stage::Certification);
-                auto guard = clock.phase(phase);
+                clock.enter_phase(phase);
                 for (;;)
                     pause();
             },
@@ -83,11 +81,18 @@ int main() {
         const auto inactive =
             phase == Phase::Synthesis ? "certification_seconds" : "synthesis_seconds";
         assert(interrupted.at(active).get<double>() > 0.01);
-        assert(interrupted.at(inactive) == 0);
+        if (phase == Phase::Synthesis)
+            assert(interrupted.at(inactive) == 0);
+        else
+            assert(interrupted.at(inactive).get<double>() > 0);
         const double block_synthesis = stats.at("blocks")[0].at("synthesis_seconds").get<double>() +
                                        interrupted.at("synthesis_seconds").get<double>();
         const double total_synthesis = stats.at("timing").at("synthesis_seconds").get<double>();
-        assert(std::abs(block_synthesis - total_synthesis) < 0.002);
+        assert(block_synthesis <= total_synthesis);
+        const double total_certification =
+            stats.at("timing").at("certification_seconds").get<double>();
+        assert(stats.at("timing").at("total_seconds").get<double>() ==
+               total_synthesis + total_certification);
     }
     std::cout << "Sequential block statistics checks passed.\n";
 }

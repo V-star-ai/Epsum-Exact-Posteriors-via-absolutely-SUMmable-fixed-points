@@ -40,7 +40,7 @@ All fields below are inside `statistics` unless stated otherwise.
 | `blocks[].input` | Exact incoming distribution, present once the block starts. |
 | `blocks[].posterior` | Reduced output distribution on success, otherwise null. It becomes the next block's input. |
 | `blocks[].certificate` | Accepted loop fixed point, or null for a loop-free or unsuccessful block. |
-| `blocks[].synthesis_seconds`, `blocks[].certification_seconds` | Phase time spent in the block, including accrued work if interrupted. Loop-free computation and reduction count as synthesis. |
+| `blocks[].synthesis_seconds`, `blocks[].certification_seconds` | Phase time spent in the block, including accrued work if interrupted. Loop-free work before a later loop counts as synthesis; the suffix after the final certification remains certification. Programs without loops use synthesis only. |
 
 A declarations-only program has no blocks and returns its initial distribution.
 On interruption, completed block records remain available; the active block
@@ -126,34 +126,48 @@ stages carry the leaf conclusions.
 Scope zero is the input denominator; positive scopes identify factor
 subproblems. Stage durations are **inclusive**. Factorization contains child
 checks, so adding stage durations double-counts work. Use
-`certification.seconds` for the candidate total and `timing.polydisc_seconds`
-for the invocation total. Aggregate route counts and leaf decision counts also
-describe different levels; their sum is not a number of accepted candidates.
+`certification.seconds` for the candidate check and `timing.certification_seconds`
+for the invocation's complete certification phase. Aggregate route counts and
+leaf decision counts also describe different levels; their sum is not a number
+of accepted candidates.
 
 ## Timing and interruption
 
-All durations are monotonic seconds.
+Both APIs return internally measured monotonic seconds in `statistics.timing`.
+The measured interval begins immediately before the inference worker starts
+the algorithm, including parsing and initial-input construction. It ends when
+the algorithmic result is ready, after expression construction and local cleanup.
+Executable startup, supervisor result transport, final JSON serialization and
+file writes are outside this interval. The global timeout starts at API
+supervisor entry and also covers worker setup.
 
 | `timing` field | Meaning |
 | --- | --- |
-| `synthesis_seconds` | Initial-input construction, direct loop-free transformation and reduction, template construction, symbolic execution, constraint processing, solver work, exact candidate reduction, rejection blocking and exit restriction. |
-| `polydisc_seconds` | Complete certification calls, including exact preprocessing and locally owned SMT context construction/destruction. |
-| `wall_seconds` | Supervised elapsed time up to final result assembly. |
+| `total_seconds` | Complete measured inference interval; exactly `synthesis_seconds + certification_seconds`. |
+| `synthesis_seconds` | Initial parsing and input construction, loop-free work before later loops, template and constraint construction, candidate solving and reduction, and preparation for subsequent searches. Programs without loops use synthesis only. Baseline positivity startup and input conversion also belong to this phase. |
+| `certification_seconds` | Certification after candidate reduction, including reporting, final exit/output construction and any loop-free suffix after the last certification. Baseline positivity, conversion to finite-mass input and finite-mass checking belong to this phase. |
 | `statistics_seconds` | Instrumented rendering, metadata construction/transport and supervisor processing. Parent and worker activities may overlap. |
 | `logging_seconds` | Optional parent-side serialization, writing and flushing of completed boundary log records; zero without a log. |
 
-Statistics and logging have finite costs. These values are not a disjoint
-partition of wall time or the counterfactual cost of disabling collection.
-Small in-method instrumentation remains within certification time, so subtracting
-statistics time does not remove all collection overhead. The final result's own
-serialization/write/close is excluded from self-reported timing so that the
-returned object and final JSONL result remain identical. The external runner's
-total process wall time additionally covers CLI startup and final serialization.
+The two phases form a continuous partition. Timing starts in synthesis, changes
+to certification once a candidate has been reduced (and, for the baseline,
+prepared for the positivity call), and changes back for another candidate search
+or preparation for a later loop. Rejection blocking belongs to synthesis.
+After the last certification, remaining exit/output construction, any loop-free
+suffix and cleanup stay in certification. Programs without loops remain in
+synthesis throughout.
+
+Worker reporting and event construction are charged to the active phase.
+`statistics_seconds` and `logging_seconds` are separate diagnostics, not a third
+phase or amounts to add to the total. They can overlap the phase interval or
+parent-side work; subtracting them does not recover a measurement with collection
+disabled. The final result's serialization/write/close is excluded so that the
+returned object and final JSONL result remain identical.
 
 Phase totals retain interrupted work up to worker termination. Candidate
-request times plus setup do not exhaust synthesis: blocking, exit restriction
-and other included work also consume time. Across benchmark repetitions, the
-runner selects one actual observation by median total process wall time and
+request times plus setup do not exhaust synthesis: parsing, blocking and other
+included work also consume time. Across benchmark repetitions, the runner
+selects one actual observation by median API-reported `total_seconds` and
 retains that observation's phase times. Missing measurements or unsuccessful
 observations must not become successful zeros.
 
@@ -165,10 +179,16 @@ absent; earlier complete records remain available. The optional log flushes at
 boundaries without per-event `fsync` or a claim of power-loss durability.
 
 The root-level `benchmark_runner.py` records three calls per tool and program,
-selects the observation with median total process wall time, and writes its
-unchanged API result with `total_seconds` and `run_total_seconds`. The CSV uses
-that same observation. Candidate and failure classification covers the entire
+selects the observation with median API-reported total time, and writes its
+unchanged API result plus `run_total_seconds`, the three API-reported totals.
+The CSV uses that same observation. Times are shown to six decimal places. When
+all three time cells are numeric, the displayed total sums the two rounded phase
+times; otherwise a numeric total is the rounded API total. Selection always uses
+unrounded API values. Candidate and failure classification covers the entire
 selected run; timeout labels follow its final active phase. Baseline certification
 combines positivity and finite mass, joining both failure labels when needed.
-See the project
-README for the output paths and table labels.
+
+`run_lightweight_ablation.py` similarly selects one of three calls by its
+API-reported cumulative `certification_seconds`, then records that call's time
+or outcome. Neither script supplies an external elapsed-time measurement.
+See the project README for the output paths and table labels.

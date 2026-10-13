@@ -17,8 +17,15 @@ void check(bool value, const char *message) {
 }
 nlohmann::json run(const fs::path &file, std::vector<int> n, std::vector<int> d,
                    double timeout = 10, bool lightweight = true) {
-    return infer(file.string(),
-                 InferenceOptions{std::move(n), std::move(d), timeout, 0, {}, lightweight});
+    auto result = infer(file.string(),
+                        InferenceOptions{std::move(n), std::move(d), timeout, 0, {}, lightweight});
+    const auto &timing = result.at("statistics").at("timing");
+    const double synthesis = timing.at("synthesis_seconds").get<double>();
+    const double certification = timing.at("certification_seconds").get<double>();
+    check(synthesis >= 0 && certification >= 0 &&
+              timing.at("total_seconds").get<double>() == synthesis + certification,
+          "phase totals do not partition the internal elapsed time");
+    return result;
 }
 void check_direct_certification(const nlohmann::json &result) {
     const auto &statistics = result.at("statistics");
@@ -46,7 +53,7 @@ int main(int argc, char **argv) {
         check(reset["status"] == "success", "running example did not succeed");
         check(reset.size() == 5 && reset["schema_version"] == 2, "public result schema changed");
         check(reset["statistics"]["timing"]["synthesis_seconds"].get<double>() > 0 &&
-                  reset["statistics"]["timing"]["polydisc_seconds"].get<double>() > 0,
+                  reset["statistics"]["timing"]["certification_seconds"].get<double>() > 0,
               "phase times absent");
         const auto &reset_stats = reset.at("statistics");
         check(InferenceOptions{}.lightweight && reset_stats["template"]["lightweight"] == true,
@@ -75,7 +82,7 @@ int main(int argc, char **argv) {
               "accepted candidate was not recorded");
         check(reset_stats["candidates"].back()["certificate"] == reset["certificate"],
               "final certificate differs from candidate history");
-        check(!reset.contains("synthesis_seconds") && !reset.contains("polydisc_seconds"),
+        check(!reset.contains("synthesis_seconds") && !reset.contains("certification_seconds"),
               "phase times duplicated outside statistics");
         check(reset_stats["candidates"].size() >= 2 &&
                   reset_stats["candidates"][0]["certification"]["decision"] == "has_zero",
@@ -176,9 +183,11 @@ int main(int argc, char **argv) {
                       "a block did not receive the preceding output");
         }
         check(blocks[1]["certification_seconds"] == 0 &&
-                  blocks[3]["certification_seconds"] == 0 &&
+                  blocks[1]["synthesis_seconds"].get<double>() > 0 &&
+                  blocks[3]["synthesis_seconds"] == 0 &&
+                  blocks[3]["certification_seconds"].get<double>() > 0 &&
                   blocks[1]["certificate"].is_null() && blocks[3]["certificate"].is_null(),
-              "loop-free blocks incorrectly invoked certification");
+              "intermediate work or final output work was charged to the wrong phase");
         auto stochastic = run(program / "sequential_distribution.pgcl", {1, 1}, {0, 0});
         check(stochastic["status"] == "success" &&
                   stochastic["posterior"] == ((one + X) / (one + one)).reduced().str() &&
@@ -209,7 +218,7 @@ int main(int argc, char **argv) {
         check(direct["certificate"].is_null() &&
                   direct["statistics"]["blocks"].size() == 1 &&
                   direct["statistics"]["blocks"][0]["kind"] == "loop_free" &&
-                  direct["statistics"]["timing"]["polydisc_seconds"] == 0 &&
+                  direct["statistics"]["timing"]["certification_seconds"] == 0 &&
                   direct["statistics"]["timing"]["synthesis_seconds"].get<double>() > 0 &&
                   direct["statistics"]["candidates"].empty() &&
                   direct["statistics"]["searches"].empty(),
@@ -231,14 +240,14 @@ int main(int argc, char **argv) {
               "failed sequential inference lost completed or unexecuted block records");
         auto timed = run_supervised(
             [](PhaseClock &clock) -> nlohmann::json {
-                auto phase = clock.phase(Phase::Synthesis);
+                clock.enter_phase(Phase::Synthesis);
                 for (;;) {
                 }
             },
             0.02);
         check(timed["status"] == "timeout", "watchdog did not interrupt computation");
         check(timed["statistics"]["timing"]["synthesis_seconds"].get<double>() > 0 &&
-                  timed["statistics"]["timing"]["polydisc_seconds"] == 0,
+                  timed["statistics"]["timing"]["certification_seconds"] == 0,
               "interrupted phase accounting failed");
         std::cout << "Native complete-inference tests passed\n";
         return 0;

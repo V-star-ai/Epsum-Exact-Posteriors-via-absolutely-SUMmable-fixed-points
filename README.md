@@ -149,20 +149,32 @@ python3 benchmark_runner.py
 ```
 
 For each benchmark, the script runs Epsum three times, then the baseline three
-times. For each tool, it selects the run with the **median total process wall
+times. For each tool, it selects the run with the **median API-reported total
 time**. All reported phase times and statistics come from that same run.
 One timestamp, captured at startup, identifies these outputs:
 
 | Output | Contents |
 | --- | --- |
 | `results/tables/<timestamp>_benchmark_results.csv` | Two header rows and eight columns: source, program, then total, synthesis, and certification time for each tool. |
-| `results/statistics/Epsum/<timestamp>/<source>-<program>.json` | Selected Epsum result, its total time, and the three total run times. |
+| `results/statistics/Epsum/<timestamp>/<source>-<program>.json` | Selected Epsum API result and the three API-reported total run times. |
 | `results/statistics/baseline/<timestamp>/<source>-<program>.json` | Corresponding baseline result and run times. |
 
-Total time includes process startup and result output. Phase times accumulate
-across all candidates and sequential loops. Baseline certification includes
-positivity and finite mass. `TO` marks the phase active at timeout; a synthesis
-timeout gives certification `-`. If no candidate was synthesized, synthesis is
+Both APIs time inference internally with a monotonic clock, from the start of
+the inference worker to the completed algorithmic result. Executable startup,
+supervisor result transport, final JSON serialization and file writes are
+excluded. The API's `total_seconds` is the sum of `synthesis_seconds` and
+`certification_seconds`, accumulated across all candidates and sequential loops.
+Synthesis includes candidate reduction; certification includes the final exit
+restriction, any loop-free suffix after the last certification, and output
+construction. Loop-free work before later loops counts as synthesis; programs
+without loops use synthesis only. In the baseline, preparation and conversion
+before the positivity call count as synthesis; positivity, subsequent conversion
+and finite-mass checking count as certification.
+
+The scripts use these API values without timing the process externally. CSV
+times have six decimal places; when all three time cells are numeric, the total
+is the sum of the displayed phase times. `TO` marks the phase active at timeout;
+a synthesis timeout gives certification `-`. If no candidate was synthesized, synthesis is
 `fail` and certification is `-`. If candidates were synthesized but certification
 failed, synthesis retains its measured time. Epsum certification uses `fail`;
 the baseline uses `positivity fail` and/or `finite mass fail`, joined by a comma
@@ -179,7 +191,8 @@ For each benchmark, the script runs Epsum three times with lightweight checks
 **enabled**, then three times with them **disabled**. The disabled mode sends
 the reduced denominator directly to the QF_NRA backend. Each mode selects the
 run with the **median cumulative certification time**, considering all three
-runs, and records that run's time or outcome.
+runs using the API's unrounded `certification_seconds`, and records that run's
+time or outcome.
 
 The only output file is
 `results/ablations/<timestamp>_lightweight_ablation.csv`, with four columns:

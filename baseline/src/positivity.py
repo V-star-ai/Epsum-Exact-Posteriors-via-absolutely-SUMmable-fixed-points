@@ -152,13 +152,17 @@ def _epsum_root(coefficients, index):
     return root
 
 
-def _check(request, heuristic):
+def _prepare(request):
+    """Complete format conversion before the certification timer starts."""
+    if not isinstance(request, dict) or not isinstance(request.get("expression"), str):
+        raise ValueError("Expected a JSON object with an expression string.")
+    expression = sympy.sympify(request["expression"], locals={"RootOf": _epsum_root})
+    return sympy.cancel(expression)
+
+
+def _check(expression, heuristic):
     start = time.perf_counter()
     try:
-        if not isinstance(request, dict) or not isinstance(request.get("expression"), str):
-            raise ValueError("Expected a JSON object with an expression string.")
-        expression = sympy.sympify(request["expression"], locals={"RootOf": _epsum_root})
-        expression = sympy.cancel(expression)
         result = heuristic.is_positive(expression)
         if result is True:
             response = {
@@ -195,16 +199,21 @@ def _main():
     print(json.dumps({"ready": True, "sympy_version": sympy.__version__}), flush=True)
     for line in sys.stdin:
         try:
-            request = json.loads(line)
-            response = _check(request, heuristic)
+            expression = _prepare(json.loads(line))
         except Exception as error:
-            response = {
-                "decision": "unknown",
-                "raw_result": "exception",
-                "reason": f"{type(error).__name__}: {error}",
-                "seconds": 0.0,
-            }
-        print(json.dumps(response), flush=True)
+            print(json.dumps({"prepared": False, "decision": "unknown",
+                              "raw_result": "exception", "reason": f"{type(error).__name__}: {error}",
+                              "seconds": 0.0}), flush=True)
+            continue
+        # The native caller charges this preparation to synthesis and starts
+        # certification only after receiving this acknowledgement.
+        print(json.dumps({"prepared": True}), flush=True)
+        command = sys.stdin.readline()
+        if not command:
+            break
+        if json.loads(command) != {"check": True}:
+            raise ValueError("Expected a positivity check command.")
+        print(json.dumps(_check(expression, heuristic)), flush=True)
 
 
 if __name__ == "__main__":

@@ -19,61 +19,84 @@
 #include <unistd.h>
 
 namespace redip::driver {
-double monotonic_seconds() {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-        .count();
+static long long monotonic_ticks() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch()).count();
 }
-void PhaseClock::switch_phase(Phase phase) {
-    const double now = std::min(monotonic_seconds(), deadline_);
+double monotonic_seconds() {
+    return static_cast<double>(monotonic_ticks()) / 1e9;
+}
+PhaseClock::PhaseClock(SharedClockState &state, double deadline)
+    : state_(&state), deadline_(deadline) {
+    const long double ticks = static_cast<long double>(deadline) * 1e9L;
+    deadline_tick_ = ticks >= std::numeric_limits<long long>::max()
+                         ? std::numeric_limits<long long>::max()
+                         : static_cast<long long>(ticks);
+}
+void PhaseClock::begin_run() {
+    const auto now = monotonic_ticks();
+    auto &bank = state_->banks[0];
+    bank.started.store(now);
+    bank.synthesis.store(0);
+    bank.certification.store(0);
+    bank.active.store(static_cast<int>(Phase::Synthesis));
+    state_->generation.store(0);
+    state_->finished.store(0);
+    state_->begun.store(now);
+}
+void PhaseClock::finish_run() {
+    state_->finished.store(monotonic_ticks());
+}
+void PhaseClock::enter_phase(Phase phase) {
+    if (phase == Phase::None)
+        throw std::invalid_argument("An inference interval must belong to a phase.");
+    const auto now = monotonic_ticks();
+    // Preserve the phase that was active when the deadline expired.
+    if (now >= deadline_tick_)
+        return;
     const auto generation = state_->generation.load();
     auto &previous = state_->banks[generation % 2];
     auto &next = state_->banks[(generation + 1) % 2];
     const auto old_phase = static_cast<Phase>(previous.active.load());
-    const double elapsed = std::max(0.0, now - previous.started.load());
+    const auto elapsed = std::max(0LL, now - previous.started.load());
     next.synthesis.store(previous.synthesis.load() + (old_phase == Phase::Synthesis ? elapsed : 0));
-    next.polydisc.store(previous.polydisc.load() + (old_phase == Phase::Polydisc ? elapsed : 0));
+    next.certification.store(previous.certification.load() +
+                             (old_phase == Phase::Certification ? elapsed : 0));
     next.started.store(now);
     next.active.store(static_cast<int>(phase));
     // Publish a complete bank atomically; interruption during updates is harmless.
     state_->generation.store(generation + 1);
-}
-PhaseClock::Guard::Guard(PhaseClock &clock, Phase phase)
-    : clock_(&clock), previous_(static_cast<Phase>(
-                          clock.state_->banks[clock.state_->generation.load() % 2].active.load())) {
-    clock.switch_phase(phase);
-}
-PhaseClock::Guard::Guard(Guard &&other) noexcept
-    : clock_(other.clock_), previous_(other.previous_) {
-    other.clock_ = nullptr;
-}
-PhaseClock::Guard::~Guard() {
-    if (clock_)
-        clock_->switch_phase(previous_);
 }
 void PhaseClock::check_deadline() const {
     if (monotonic_seconds() >= deadline_)
         throw DeadlineExceeded();
 }
 std::pair<double, double> PhaseClock::snapshot(double now) const {
-    now = std::min(now == 0 ? monotonic_seconds() : now, deadline_);
-    double syn, disk, started;
+    if (state_->begun.load() == 0)
+        return {0, 0};
+    auto end = std::min(now == 0 ? monotonic_ticks() : static_cast<long long>(now * 1e9),
+                        deadline_tick_);
+    const auto finished = state_->finished.load();
+    if (finished > 0)
+        end = std::min(end, finished);
+    long long syn, cert, started;
     int phase;
     for (;;) {
         const auto before = state_->generation.load();
         const auto &bank = state_->banks[before % 2];
         syn = bank.synthesis.load();
-        disk = bank.polydisc.load();
+        cert = bank.certification.load();
         phase = bank.active.load();
         started = bank.started.load();
         if (before == state_->generation.load())
             break;
     }
-    const double elapsed = std::max(0.0, now - started);
+    const auto elapsed = std::max(0LL, end - started);
     if (phase == static_cast<int>(Phase::Synthesis))
         syn += elapsed;
-    if (phase == static_cast<int>(Phase::Polydisc))
-        disk += elapsed;
-    return {syn, disk};
+    if (phase == static_cast<int>(Phase::Certification))
+        cert += elapsed;
+    return {static_cast<double>(syn) / 1e9, static_cast<double>(cert) / 1e9};
 }
 const char *stage_name(Stage stage) {
     switch (stage) {
@@ -106,10 +129,9 @@ void PhaseClock::event(const std::string &name, nlohmann::json data) {
     if (!observer_)
         return;
     const double started = monotonic_seconds();
-    auto inactive = phase(Phase::None);
     const auto [synthesis, certification] = snapshot();
     observer_({{"event", name},
-               {"elapsed_seconds", started - started_},
+               {"elapsed_seconds", started - static_cast<double>(state_->begun.load()) / 1e9},
                {"timing", {{"synthesis_seconds", synthesis},
                            {"certification_seconds", certification}}},
                {"data", std::move(data)}});
@@ -209,6 +231,7 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         close(pipefd[0]);
         clock.set_observer([&](const json &event) { write_frame(pipefd[1], event); });
         json payload;
+        clock.begin_run();
         try {
             payload = worker(clock);
         } catch (const DeadlineExceeded &) {
@@ -222,6 +245,8 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         } catch (const std::exception &error) {
             payload = {{"error_type", "internal"}, {"error", error.what()}};
         }
+        // Freeze the complete algorithmic interval before result transport.
+        clock.finish_run();
         try {
             write_frame(pipefd[1], {{"event", "worker_result"}, {"data", payload}});
         } catch (...) {
@@ -270,7 +295,8 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         char buffer[16384];
         size_t chunks = 0;
         for (;;) {
-            if (!reaped && (chunks++ >= 4 || monotonic_seconds() >= deadline))
+            if (!reaped && (chunks++ >= 4 ||
+                            (state->finished.load() == 0 && monotonic_seconds() >= deadline)))
                 break;
             const ssize_t count = read(pipefd[0], buffer, sizeof(buffer));
             if (count > 0)
@@ -311,7 +337,10 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
                 reaped = true;
                 worker_stopped_at = monotonic_seconds();
                 drain();
-                if (monotonic_seconds() >= deadline)
+                const auto finished = state->finished.load();
+                if ((finished == 0 || finished >
+                         static_cast<long double>(deadline) * 1e9L) &&
+                    monotonic_seconds() >= deadline)
                     payload = result("timeout", "deadline");
                 else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
                     throw std::runtime_error("The inference worker terminated abnormally.");
@@ -319,8 +348,14 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
             }
             if (waited < 0 && errno != EINTR)
                 throw std::runtime_error("Cannot reap the inference worker.");
-            const double remaining = deadline - monotonic_seconds();
+            const auto finished = state->finished.load();
+            const double remaining = finished > 0 &&
+                                             finished <= static_cast<long double>(deadline) * 1e9L
+                                         ? 0.01 : deadline - monotonic_seconds();
             if (remaining <= 0) {
+                const auto completed = state->finished.load();
+                if (completed > 0 && completed <= static_cast<long double>(deadline) * 1e9L)
+                    continue;
                 stop();
                 drain();
                 payload = result("timeout", "deadline");
@@ -369,13 +404,9 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
                                            : payload.at("status") == "notfound" ? "template_unsat"
                                                                                 : "inconclusive"}});
         payload.erase("termination");
-        const bool interrupted_synthesis = stage == Stage::Template ||
-                                           stage == Stage::Transformation ||
-                                           stage == Stage::Constraints || stage == Stage::Solver ||
-                                           stage == Stage::Blocking || stage == Stage::Exit;
-        termination["phase"] = phase == 1 || interrupted_synthesis           ? "synthesis"
-                               : phase == 2 || stage == Stage::Certification ? "polydisc"
-                                                                             : "none";
+        termination["phase"] = phase == static_cast<int>(Phase::Synthesis) ? "synthesis"
+                               : phase == static_cast<int>(Phase::Certification)
+                                   ? "certification" : "none";
         termination["stage"] = stage_name(stage);
         if (stage == Stage::Certification) {
             termination["method"] = certification::method_name(method);
@@ -399,12 +430,12 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
                 candidate["seconds"] =
                     std::max(0.0, std::min(worker_stopped_at, deadline) - certification_started);
         }
-        const auto [syn, disk] = clock.snapshot(worker_stopped_at);
-        records.interrupt_block(payload.at("status").get<std::string>(), syn, disk);
+        const auto [syn, cert] = clock.snapshot(worker_stopped_at);
+        records.interrupt_block(payload.at("status").get<std::string>(), syn, cert);
         stats["timing"] = {
+            {"total_seconds", syn + cert},
             {"synthesis_seconds", syn},
-            {"polydisc_seconds", disk},
-            {"wall_seconds", monotonic_seconds() - started},
+            {"certification_seconds", cert},
             {"statistics_seconds", state->statistics_seconds.load() + parent_statistics},
             {"logging_seconds", logging_seconds}};
         stats["termination"] = std::move(termination);

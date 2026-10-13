@@ -79,14 +79,18 @@ class PositivitySourceTests(unittest.TestCase):
             ("(X**2-1)/(X-1)", "accepted", "true"),
             ("0", "unknown", "false"),
             ("1/(1+X**2)", "unknown", "none"),
-            ("RootOf([1,0,0,0,1],1)", "unknown", "exception"),
+
         ]
         for expression, decision, raw_result in cases:
             with self.subTest(expression=expression):
-                response = self.module._check({"expression": expression}, heuristic)
+                response = self.module._check(self.module._prepare({"expression": expression}), heuristic)
                 self.assertEqual(response["decision"], decision)
                 self.assertEqual(response["raw_result"], raw_result)
                 self.assertGreaterEqual(response["seconds"], 0)
+
+    def test_conversion_failure_precedes_certification(self):
+        with self.assertRaises(ValueError):
+            self.module._prepare({"expression": "RootOf([1,0,0,0,1],1)"})
 
     def test_exact_algebraic_coefficients(self):
         root = self.module._epsum_root([-2, 0, 1], 2)
@@ -97,7 +101,9 @@ class PositivitySourceTests(unittest.TestCase):
             "RootOf([-1,-1,0,0,0,1],1)/(2-X)",
         ]:
             with self.subTest(expression=expression):
-                response = self.module._check({"expression": expression}, self.module.SingleRationalFunction())
+                response = self.module._check(
+                    self.module._prepare({"expression": expression}),
+                    self.module.SingleRationalFunction())
                 self.assertEqual(response["decision"], "accepted")
 
     def test_unsupported_input_is_not_accepted(self):

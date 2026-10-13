@@ -10,7 +10,8 @@
 
 namespace redip::baseline {
 static_assert(std::atomic<double>::is_always_lock_free &&
-                  std::atomic<unsigned long long>::is_always_lock_free,
+                  std::atomic<unsigned long long>::is_always_lock_free &&
+                  std::atomic<long long>::is_always_lock_free,
               "The shared process clock requires lock-free native atomics.");
 double monotonic_seconds();
 struct DeadlineExceeded : std::runtime_error {
@@ -40,13 +41,14 @@ struct Timings {
 };
 struct ClockBank {
     std::atomic<int> active{0};
-    std::atomic<double> started{0}, synthesis{0}, positivity{0}, finite_mass{0}, setup{0};
+    std::atomic<long long> started{0}, synthesis{0}, positivity{0}, finite_mass{0}, setup{0};
 };
 struct SharedClockState {
     std::atomic<unsigned long long> generation{0};
     ClockBank banks[2];
     std::atomic<int> stage{0};
     std::atomic<double> statistics_seconds{0}, certification_started{0};
+    std::atomic<long long> run_started{0}, run_finished{0};
     std::atomic<unsigned long long> search{std::numeric_limits<unsigned long long>::max()};
     std::atomic<unsigned long long> requests_started{0}, requests_completed{0};
     std::atomic<unsigned long long> smt_started{0}, smt_completed{0};
@@ -54,25 +56,19 @@ struct SharedClockState {
 class PhaseClock {
     SharedClockState *state_;
     double deadline_;
-    double started_ = monotonic_seconds();
+    long long deadline_ticks_;
     std::function<void(const nlohmann::json &)> observer_;
     void switch_phase(Phase phase);
 
   public:
-    class Guard {
-        PhaseClock *clock_;
-        Phase previous_;
-
-      public:
-        Guard(PhaseClock &clock, Phase phase);
-        Guard(const Guard &) = delete;
-        Guard &operator=(const Guard &) = delete;
-        Guard(Guard &&other) noexcept;
-        ~Guard();
-    };
-    PhaseClock(SharedClockState &state, double deadline) : state_(&state), deadline_(deadline) {}
-    [[nodiscard]] Guard phase(Phase phase) {
-        return Guard(*this, phase);
+    PhaseClock(SharedClockState &state, double deadline);
+    void start();
+    void finish();
+    void enter_phase(Phase phase) {
+        switch_phase(phase);
+    }
+    double finished_at() const {
+        return static_cast<double>(state_->run_finished.load()) / 1e9;
     }
     double deadline() const {
         return deadline_;

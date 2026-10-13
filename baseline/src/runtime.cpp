@@ -18,18 +18,47 @@
 #include <vector>
 
 namespace redip::baseline {
-double monotonic_seconds() {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+namespace {
+long long monotonic_ticks() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
         .count();
 }
+double seconds(long long ticks) {
+    return static_cast<double>(ticks) / 1e9;
+}
+} // namespace
+
+double monotonic_seconds() {
+    return seconds(monotonic_ticks());
+}
+PhaseClock::PhaseClock(SharedClockState &state, double deadline)
+    : state_(&state), deadline_(deadline) {
+    const long double ticks = static_cast<long double>(deadline) * 1e9L;
+    deadline_ticks_ = ticks >= std::numeric_limits<long long>::max()
+                          ? std::numeric_limits<long long>::max()
+                          : static_cast<long long>(ticks);
+}
+void PhaseClock::start() {
+    const auto now = monotonic_ticks();
+    state_->banks[0].started.store(now);
+    state_->banks[0].active.store(static_cast<int>(Phase::Synthesis));
+    state_->run_started.store(now);
+}
+void PhaseClock::finish() {
+    state_->run_finished.store(monotonic_ticks());
+}
 void PhaseClock::switch_phase(Phase phase) {
-    const double now = std::min(monotonic_seconds(), deadline_);
+    const auto now = monotonic_ticks();
+    if (now >= deadline_ticks_)
+        return;
     const auto generation = state_->generation.load();
     auto &previous = state_->banks[generation % 2];
     auto &next = state_->banks[(generation + 1) % 2];
     const auto old_phase = static_cast<Phase>(previous.active.load());
-    const double elapsed = std::max(0.0, now - previous.started.load());
-    next.synthesis.store(previous.synthesis.load() + (old_phase == Phase::Synthesis ? elapsed : 0));
+    const auto elapsed = std::max(0LL, now - previous.started.load());
+    next.synthesis.store(previous.synthesis.load() +
+                         (old_phase == Phase::Synthesis || old_phase == Phase::Setup ? elapsed : 0));
     next.positivity.store(previous.positivity.load() +
                           (old_phase == Phase::Positivity ? elapsed : 0));
     next.finite_mass.store(previous.finite_mass.load() +
@@ -37,59 +66,54 @@ void PhaseClock::switch_phase(Phase phase) {
     next.setup.store(previous.setup.load() + (old_phase == Phase::Setup ? elapsed : 0));
     next.started.store(now);
     next.active.store(static_cast<int>(phase));
-    // Publish a complete bank atomically; interruption during updates is harmless.
+    // Publish one complete ledger bank so interruption cannot expose half an update.
     state_->generation.store(generation + 1);
-}
-PhaseClock::Guard::Guard(PhaseClock &clock, Phase phase)
-    : clock_(&clock), previous_(static_cast<Phase>(
-                          clock.state_->banks[clock.state_->generation.load() % 2].active.load())) {
-    clock.switch_phase(phase);
-}
-PhaseClock::Guard::Guard(Guard &&other) noexcept
-    : clock_(other.clock_), previous_(other.previous_) {
-    other.clock_ = nullptr;
-}
-PhaseClock::Guard::~Guard() {
-    if (clock_)
-        clock_->switch_phase(previous_);
 }
 void PhaseClock::check_deadline() const {
     if (monotonic_seconds() >= deadline_)
         throw DeadlineExceeded();
 }
-Timings PhaseClock::snapshot(double now) const {
-    now = std::min(now == 0 ? monotonic_seconds() : now, deadline_);
-    Timings timing;
-    double started;
+Timings PhaseClock::snapshot(double at) const {
+    auto now = std::min(at == 0 ? monotonic_ticks() : static_cast<long long>(at * 1e9),
+                        deadline_ticks_);
+    const auto finished = state_->run_finished.load();
+    if (finished > 0)
+        now = std::min(now, finished);
+    if (state_->run_started.load() == 0)
+        return {};
+    long long synthesis, positivity, finite_mass, setup, started;
     Phase active;
     for (;;) {
         const auto before = state_->generation.load();
         const auto &bank = state_->banks[before % 2];
-        timing = {bank.synthesis.load(), bank.positivity.load(), bank.finite_mass.load(),
-                  bank.setup.load()};
+        synthesis = bank.synthesis.load();
+        positivity = bank.positivity.load();
+        finite_mass = bank.finite_mass.load();
+        setup = bank.setup.load();
         active = static_cast<Phase>(bank.active.load());
         started = bank.started.load();
         if (before == state_->generation.load())
             break;
     }
-    const double elapsed = std::max(0.0, now - started);
+    const auto elapsed = std::max(0LL, now - started);
     switch (active) {
     case Phase::Synthesis:
-        timing.synthesis += elapsed;
+        synthesis += elapsed;
         break;
     case Phase::Positivity:
-        timing.positivity += elapsed;
+        positivity += elapsed;
         break;
     case Phase::FiniteMass:
-        timing.finite_mass += elapsed;
+        finite_mass += elapsed;
         break;
     case Phase::Setup:
-        timing.setup += elapsed;
+        synthesis += elapsed;
+        setup += elapsed;
         break;
     case Phase::None:
         break;
     }
-    return timing;
+    return {seconds(synthesis), seconds(positivity), seconds(finite_mass), seconds(setup)};
 }
 const char *stage_name(Stage stage) {
     switch (stage) {
@@ -124,10 +148,9 @@ void PhaseClock::event(const std::string &name, nlohmann::json data) {
     if (!observer_)
         return;
     const double started = monotonic_seconds();
-    auto inactive = phase(Phase::None);
     const auto timing = snapshot();
     observer_({{"event", name},
-               {"elapsed_seconds", started - started_},
+               {"elapsed_seconds", started - seconds(state_->run_started.load())},
                {"timing",
                 {{"synthesis_seconds", timing.synthesis},
                  {"positivity_seconds", timing.positivity},
@@ -201,17 +224,20 @@ static void write_frame(int descriptor, const nlohmann::json &frame) {
 namespace {
 using Json = nlohmann::json;
 std::string failure_stage(Stage stage, Phase phase) {
-    if (stage == Stage::Parsing)
-        return "frontend";
-    if (stage == Stage::Positivity || phase == Phase::Positivity)
+    // The active interval owns a timeout even between detailed stage updates.
+    switch (phase) {
+    case Phase::Positivity:
         return "positivity";
-    if (stage == Stage::FiniteMass || phase == Phase::FiniteMass)
+    case Phase::FiniteMass:
         return "finite_mass";
-    if (stage == Stage::Setup || phase == Phase::Setup)
+    case Phase::Setup:
         return "setup";
-    if (phase == Phase::Synthesis || (stage != Stage::None && stage != Stage::Complete))
-        return "synthesis";
-    return stage == Stage::Complete ? "none" : "setup";
+    case Phase::Synthesis:
+        return stage == Stage::Parsing ? "frontend" : "synthesis";
+    case Phase::None:
+        return stage == Stage::Complete ? "none" : "setup";
+    }
+    return "setup";
 }
 
 // Completed event records are retained independently of the worker process.
@@ -372,6 +398,7 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         close(pipefd[0]);
         clock.set_observer([&](const json &event) { write_frame(pipefd[1], event); });
         json payload;
+        clock.start();
         try {
             payload = worker(clock);
         } catch (const DeadlineExceeded &) {
@@ -385,6 +412,7 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         } catch (const std::exception &error) {
             payload = result("unknown", "runtime_error", error.what());
         }
+        clock.finish();
         try {
             write_frame(pipefd[1], {{"event", "worker_result"}, {"data", payload}});
         } catch (...) {
@@ -436,7 +464,8 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         char buffer[16384];
         size_t chunks = 0;
         for (;;) {
-            if (!reaped && (chunks++ >= 4 || monotonic_seconds() >= deadline))
+            if (!reaped && (chunks++ >= 4 ||
+                            (state->run_finished.load() == 0 && monotonic_seconds() >= deadline)))
                 break;
             const ssize_t count = read(pipefd[0], buffer, sizeof(buffer));
             if (count > 0)
@@ -478,7 +507,8 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
                 worker_stopped_at = monotonic_seconds();
                 kill(-pid, SIGKILL);
                 drain();
-                if (monotonic_seconds() >= deadline)
+                if ((clock.finished_at() == 0 || clock.finished_at() > deadline) &&
+                    monotonic_seconds() >= deadline)
                     payload = result("timeout", "deadline");
                 else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
                     payload = result("unknown", "worker_failure",
@@ -487,8 +517,14 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
             }
             if (waited < 0 && errno != EINTR)
                 throw std::runtime_error("Cannot reap the inference worker.");
-            const double remaining = deadline - monotonic_seconds();
+            const auto finished = clock.finished_at();
+            const double remaining = finished > 0 && finished <= deadline
+                                         ? 0.01
+                                         : deadline - monotonic_seconds();
             if (remaining <= 0) {
+                const auto completed = clock.finished_at();
+                if (completed > 0 && completed <= deadline)
+                    continue;
                 stop();
                 drain();
                 payload = result("timeout", "deadline");
@@ -541,7 +577,11 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
             payload["failure_stage"] = nullptr;
         else if (!payload.contains("failure_stage") || payload["failure_stage"].is_null())
             payload["failure_stage"] = failed;
-        termination["phase"] = failed;
+        termination["phase"] = payload.at("status") == "success" ? "none"
+                               : phase == static_cast<int>(Phase::Positivity) ||
+                                         phase == static_cast<int>(Phase::FiniteMass)
+                                   ? "certification"
+                                   : "synthesis";
         termination["stage"] = stage_name(stage);
         const auto search_id = state->search.load();
         if (search_id < stats["searches"].size()) {
@@ -565,7 +605,7 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
             {"finite_mass_seconds", timing.finite_mass},
             {"certification_seconds", timing.certification()},
             {"runtime_setup_seconds", timing.setup},
-            {"wall_seconds", monotonic_seconds() - started},
+            {"total_seconds", timing.synthesis + timing.certification()},
             {"statistics_seconds", state->statistics_seconds.load() + parent_statistics},
             {"logging_seconds", logging_seconds}};
         stats["termination"] = std::move(termination);

@@ -72,10 +72,15 @@ def stop_process_tree(process):
 
 def certification_seconds(result):
     """Use the entire call's phase total, including every candidate and loop."""
-    seconds = result["statistics"]["timing"]["polydisc_seconds"]
-    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 0:
-        raise ValueError("Invalid certification time.")
-    return seconds
+    timing = result["statistics"]["timing"]
+    total, synthesis, certification = (
+        timing[key] for key in ("total_seconds", "synthesis_seconds", "certification_seconds"))
+    if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0
+           for value in (total, synthesis, certification)):
+        raise ValueError("Invalid timing value.")
+    if not math.isclose(total, synthesis + certification, rel_tol=1e-12, abs_tol=1e-9):
+        raise ValueError("API phase times do not add up to total time.")
+    return certification
 
 
 def run_once(entry, lightweight):
@@ -102,6 +107,10 @@ def run_once(entry, lightweight):
         certification_seconds(result)
     except (ValueError, KeyError, TypeError) as error:
         raise RuntimeError(entry["path"] + ": invalid API result. " + stderr.strip()) from error
+    termination = result["statistics"]["termination"]
+    if termination.get("reason") == "runtime_error":
+        raise RuntimeError(entry["path"] + ": "
+                           + termination.get("detail", "Inference runtime error."))
     return result
 
 
@@ -114,7 +123,7 @@ def certification_cell(result):
     if result["status"] == "timeout":
         if phase == "synthesis":
             return "-"
-        if phase == "polydisc":
+        if phase == "certification":
             return "TO"
         raise ValueError("Cannot identify the timeout phase: " + str(phase))
     candidates = stats["candidates"]
@@ -122,7 +131,7 @@ def certification_cell(result):
         return "-"
     # Rejected candidates still count when the final synthesis request is unsatisfiable.
     # Completed certification can also return unknown from an administrative phase.
-    if phase == "polydisc" or any(
+    if phase == "certification" or any(
             c.get("certification", {}).get("decision") in ("has_zero", "unknown")
             for c in candidates):
         return "fail"
