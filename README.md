@@ -6,6 +6,20 @@ This repository contains the implementation, a certification baseline following
 the occupation-measure approach of [Haase et al.](https://arxiv.org/abs/2601.13991),
 and the scripts used to collect the paper's experimental data.
 
+## Contents
+
+- [1. File structure](#1-file-structure)
+  - [Benchmark names used in the paper](#benchmark-names-used-in-the-paper)
+- [2. Setup](#2-setup)
+  - [Linux](#linux)
+  - [Windows](#windows)
+  - [macOS](#macos)
+  - [Rebuilding from source](#rebuilding-from-source)
+- [3. Smoke test](#3-smoke-test)
+- [4. Reproducing the paper's experimental data](#4-reproducing-the-papers-experimental-data)
+  - [Epsum versus baseline: Table 3 and Figure 8](#epsum-versus-baseline-table-3-and-figure-8)
+  - [Lightweight certification ablation: Figure 9](#lightweight-certification-ablation-figure-9)
+
 ## 1. File structure
 
 ```mermaid
@@ -42,6 +56,32 @@ flowchart TD
 | **[results/tables/261013-040142-198262_benchmark_results.csv](results/tables/261013-040142-198262_benchmark_results.csv)** | **Data for the tables and figures in the paper's experimental section.** |
 | **[results/ablations/261013-042039-539813_lightweight_ablation.csv](results/ablations/261013-042039-539813_lightweight_ablation.csv)** | **Data for the lightweight analysis in the paper's experimental section.** |
 | **[results/statistics/Epsum/261013-040142-198262/](results/statistics/Epsum/261013-040142-198262/)** and **[results/statistics/baseline/261013-040142-198262/](results/statistics/baseline/261013-040142-198262/)** | **Detailed run statistics for the experiments in the paper.** |
+
+### Benchmark names used in the paper
+
+To save space in the evaluation table, some benchmark names are abbreviated
+in the paper. The following table maps each abbreviated name used in the paper
+to the corresponding benchmark file in this repository. Benchmark names not
+listed below agree with the repository filenames after removing the
+`benchmarks/` prefix and the `.txt` extension.
+
+| Name in the paper | File in this repository |
+| --- | --- |
+| `diabolo/cav_ex7` | [benchmarks/diabolo/cav_example7.txt](benchmarks/diabolo/cav_example7.txt) |
+| `diabolo/cav_ex7_prob` | [benchmarks/diabolo/cav_example7_prob.txt](benchmarks/diabolo/cav_example7_prob.txt) |
+| `diabolo/coupon5` | [benchmarks/diabolo/coupon_collector5.txt](benchmarks/diabolo/coupon_collector5.txt) |
+| `diabolo/coupon5_prob` | [benchmarks/diabolo/coupon_collector5_prob.txt](benchmarks/diabolo/coupon_collector5_prob.txt) |
+| `diabolo/geo_pro` | [benchmarks/diabolo/geo_prodigy.txt](benchmarks/diabolo/geo_prodigy.txt) |
+| `diabolo/geo_pro_prob` | [benchmarks/diabolo/geo_prodigy_prob.txt](benchmarks/diabolo/geo_prodigy_prob.txt) |
+| `diabolo/israeli3` | [benchmarks/diabolo/israeli_jalfon3.txt](benchmarks/diabolo/israeli_jalfon3.txt) |
+| `diabolo/israeli3_prob` | [benchmarks/diabolo/israeli_jalfon3_prob.txt](benchmarks/diabolo/israeli_jalfon3_prob.txt) |
+| `diabolo/israeli4` | [benchmarks/diabolo/israeli_jalfon4.txt](benchmarks/diabolo/israeli_jalfon4.txt) |
+| `diabolo/israeli4_prob` | [benchmarks/diabolo/israeli_jalfon4_prob.txt](benchmarks/diabolo/israeli_jalfon4_prob.txt) |
+| `polar/else_transform` | [benchmarks/polar/else_transformation.txt](benchmarks/polar/else_transformation.txt) |
+| `prodigy/brp_param` | [benchmarks/prodigy/brp_parameter.txt](benchmarks/prodigy/brp_parameter.txt) |
+| `prodigy/geo_param` | [benchmarks/prodigy/geo_parameter.txt](benchmarks/prodigy/geo_parameter.txt) |
+| `prodigy/nonterm` | [benchmarks/prodigy/nontermination.txt](benchmarks/prodigy/nontermination.txt) |
+| `prodigy/skip_geom` | [benchmarks/prodigy/skip_geom_dist.txt](benchmarks/prodigy/skip_geom_dist.txt) |
 
 ## 2. Setup
 
