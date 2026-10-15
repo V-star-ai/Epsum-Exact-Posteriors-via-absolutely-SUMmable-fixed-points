@@ -114,6 +114,16 @@ def run_once(entry, lightweight):
     return result
 
 
+def failed_block_candidates(stats):
+    """Exclude completed earlier blocks and unentered later blocks from labels."""
+    failed = next((block for block in reversed(stats["blocks"])
+                   if block["status"] not in ("success", "pending")), None)
+    if failed is None:
+        return []
+    return [candidate for candidate in stats["candidates"]
+            if candidate["block"] == failed["index"]]
+
+
 def certification_cell(result):
     seconds = certification_seconds(result)
     if result["status"] == "success":
@@ -126,7 +136,7 @@ def certification_cell(result):
         if phase == "certification":
             return "TO"
         raise ValueError("Cannot identify the timeout phase: " + str(phase))
-    candidates = stats["candidates"]
+    candidates = failed_block_candidates(stats)
     if not candidates:
         return "-"
     # Rejected candidates still count when the final synthesis request is unsatisfiable.

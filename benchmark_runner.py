@@ -178,6 +178,16 @@ def display_total(cells):
     return cells
 
 
+def failed_block_candidates(stats):
+    """Exclude completed earlier blocks and unentered later blocks from labels."""
+    failed = next((block for block in reversed(stats["blocks"])
+                   if block["status"] not in ("success", "pending")), None)
+    if failed is None:
+        return []
+    return [candidate for candidate in stats["candidates"]
+            if candidate["block"] == failed["index"]]
+
+
 def table_cells(tool, result):
     stats = result["statistics"]
     total, synthesis, certification = phase_seconds(result)
@@ -199,8 +209,8 @@ def table_cells(tool, result):
         termination = stats["termination"]
         raise RuntimeError("Baseline certification did not complete: "
                            + termination.get("detail", termination["reason"]))
-    # Candidates cover the entire observation, including all sequential loops.
-    candidates = stats["candidates"]
+    # Labels describe the unsuccessful block; times still cover the entire run.
+    candidates = failed_block_candidates(stats)
     if tool == "Epsum" and any(
             c.get("certification", {}).get("decision") in ("has_zero", "unknown")
             for c in candidates):

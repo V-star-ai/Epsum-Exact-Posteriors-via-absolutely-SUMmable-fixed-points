@@ -89,9 +89,9 @@ SMT call. Construction may stop before any source/request information exists.
 
 ## Certification records
 
-Decisions are `zero_free`, `has_zero` or `unknown`. A pending candidate becomes
-`interrupted` if its certification cannot finish. Only `has_zero` justifies
-blocking a candidate. A successful loop block's `certificate` matches its
+Epsum decisions are `zero_free`, `has_zero` or `unknown`. A pending candidate becomes
+`interrupted` if its certification cannot finish. For Epsum, only `has_zero`
+justifies blocking a candidate. A successful loop block's `certificate` matches its
 accepted candidate; the block's `posterior` is the exact exit restriction.
 
 When `template.lightweight` is `false`, each certification call records only an
@@ -190,9 +190,11 @@ unchanged API result plus `run_total_seconds`, the three API-reported totals.
 The CSV uses that same observation. Times are shown to six decimal places. When
 all three time cells are numeric, the displayed total sums the two rounded phase
 times; otherwise a numeric total is the rounded API total. Selection always uses
-unrounded API values. Candidate and failure classification covers the entire
-selected run; timeout labels follow its final active phase. Baseline certification
-combines positivity and finite mass, joining both failure labels when needed.
+unrounded API values. Times cover the entire selected run. Failure labels use
+the unsuccessful block and its candidate history; rejected candidates in earlier
+successful blocks do not determine the final failure. Timeout labels follow the
+final active phase. Baseline certification combines positivity and finite mass,
+joining both failure labels when both occurred in the unsuccessful block.
 
 `run_lightweight_ablation.py` similarly selects one of three calls by its
 API-reported cumulative `certification_seconds`, then records that call's time

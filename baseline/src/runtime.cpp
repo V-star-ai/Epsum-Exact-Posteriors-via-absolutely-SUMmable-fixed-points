@@ -606,8 +606,12 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
                 search["status"] = "interrupted";
             }
         }
+        double certification_stopped = std::min(worker_stopped_at, deadline);
+        const double finished = clock.finished_at();
+        if (finished > 0)
+            certification_stopped = std::min(certification_stopped, finished);
         records.interrupt(stage_name(stage), state->certification_started.load(),
-                          std::min(worker_stopped_at, deadline));
+                          certification_stopped);
         const auto timing = clock.snapshot(worker_stopped_at);
         records.interrupt_block(payload.at("status").get<std::string>(), timing,
                                 payload.at("failure_stage"));

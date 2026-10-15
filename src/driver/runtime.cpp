@@ -425,10 +425,14 @@ nlohmann::json run_supervised(const std::function<nlohmann::json(PhaseClock &)> 
         records.interrupt(stage_name(stage), certification::method_name(method));
         const double certification_started = state->certification_started.load();
         if (certification_started > 0 && !stats["candidates"].empty()) {
+            double certification_stopped = std::min(worker_stopped_at, deadline);
+            const auto finished = state->finished.load();
+            if (finished > 0)
+                certification_stopped =
+                    std::min(certification_stopped, static_cast<double>(finished) / 1e9);
             auto &candidate = stats["candidates"].back()["certification"];
             if (candidate["decision"] == "interrupted")
-                candidate["seconds"] =
-                    std::max(0.0, std::min(worker_stopped_at, deadline) - certification_started);
+                candidate["seconds"] = std::max(0.0, certification_stopped - certification_started);
         }
         const auto [syn, cert] = clock.snapshot(worker_stopped_at);
         records.interrupt_block(payload.at("status").get<std::string>(), syn, cert);

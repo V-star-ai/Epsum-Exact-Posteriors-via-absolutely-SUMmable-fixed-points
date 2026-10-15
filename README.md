@@ -194,12 +194,15 @@ Python initialization, candidate conversion, positivity, and finite-mass checkin
 The scripts use these API values without timing the process externally. CSV
 times have six decimal places; when all three time cells are numeric, the total
 is the sum of the displayed phase times. `TO` marks the phase active at timeout;
-a synthesis timeout gives certification `-`. If no candidate was synthesized, synthesis is
-`fail` and certification is `-`. If candidates were synthesized but certification
-failed, synthesis retains its measured time. Epsum certification uses `fail`;
-the baseline uses `positivity fail` and/or `finite mass fail`, joined by a comma
-when both occurred. These labels include inconclusive checks; the JSON preserves
-the native decisions. Successful runs retain numeric times.
+a synthesis timeout gives certification `-`. Failure labels refer to the
+unsuccessful block and its candidates. If that block produced no candidate,
+synthesis is `fail` and certification is `-`. If candidates were synthesized but
+certification failed, synthesis retains its measured time. Epsum certification
+uses `fail`; the baseline uses `positivity fail` and/or `finite mass fail`, joined by a comma
+when both occurred in that block. Earlier successful blocks do not determine
+failure labels. All numeric phase times remain cumulative for the selected run.
+These labels include inconclusive checks; the JSON preserves the native decisions.
+Successful runs retain numeric times.
 
 ### Lightweight certification ablation: Figure 9
 
@@ -219,7 +222,8 @@ The only output file is
 `Source`, `Program`, `lightweight_open`, and `QF_NRA`. A successful run contributes
 its certification time; certification timeout gives `TO`, unsuccessful
 certification gives `fail`, and synthesis failure or timeout gives `-`.
-Candidate exhaustion following rejected certification attempts gives `fail`.
+Candidate exhaustion following rejected certification attempts in the unsuccessful
+block gives `fail`; rejections in earlier successful blocks do not affect this label.
 
 These scripts collect the data for the indicated table and figures; they do not
 render the figures. Each invocation creates new timestamped outputs and leaves
