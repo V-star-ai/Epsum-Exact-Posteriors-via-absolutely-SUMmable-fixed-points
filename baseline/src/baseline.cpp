@@ -284,20 +284,6 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
                                     {"candidate_source", solver->candidate_source()},
                                     {"setup_seconds", clock.snapshot().synthesis - setup_started}});
 
-    std::optional<RationalFunction> candidate;
-    CandidateResult generated;
-    const double generation_started = monotonic_seconds();
-    {
-        clock.enter_phase(Phase::Synthesis);
-        clock.set_stage(Stage::Solver);
-        clock.begin_candidate_request();
-        generated = solver->next_candidate();
-        if (generated.status == "sat")
-            candidate = templ->instantiate(generated.valuation);
-        generated.valuation.clear();
-        clock.end_candidate_request();
-    }
-    const double generation_seconds = monotonic_seconds() - generation_started;
     auto finish_search = [&](const std::string &status, const std::string &stage,
                              const std::string &reason) {
         auto progress = clock.search_progress();
@@ -306,100 +292,133 @@ LoopResult search(const std::vector<std::string> &variables, const frontend::Pro
                          {"reason", reason}});
         clock.event("search_finished", std::move(progress));
     };
-    if (!candidate) {
-        const auto status = generated.status == "unsat" ? "notfound" : generated.status;
-        finish_search(status, "synthesis", generated.reason);
-        return {status, "synthesis", generated.reason, {}, {}};
-    }
-    // Match Epsum's boundary: instantiation has reduced the candidate. Rendering,
-    // backend setup and conversion belong to certification from this point.
-    clock.enter_phase(Phase::Certification);
-    const double certification_started = clock.snapshot().certification();
-    clock.begin_certification();
-    const size_t candidate_id = state.candidates++;
-    clock.set_stage(Stage::Candidate);
-    const std::string rendered = render(*candidate, clock);
-    clock.event("candidate_ready",
-                {{"index", candidate_id},
-                 {"search", search_id},
-                 {"block", block_id},
-                 {"candidate_request", 1},
-                 {"candidate_source", solver->candidate_source()},
-                 {"certificate", rendered},
-                 {"generation_seconds", generation_seconds},
-                 {"positivity", {{"decision", "pending"}, {"seconds", nullptr}}},
-                 {"finite_mass", {{"decision", "not_run"}, {"seconds", nullptr}}},
-                 {"certification", {{"decision", "pending"}, {"seconds", nullptr}}}});
-    if (!positivity) {
-        clock.set_stage(Stage::Setup);
-        clock.enter_phase(Phase::Setup);
-        positivity = std::make_unique<PositivityProcess>(options);
-        clock.event("positivity_runtime", positivity->metadata());
+    size_t calls = 0;
+    std::string last_failure, last_reason;
+    for (;;) {
+        clock.enter_phase(Phase::Synthesis);
+        clock.check_deadline();
+        std::optional<RationalFunction> candidate;
+        CandidateResult generated;
+        const double generation_started = monotonic_seconds();
+        {
+            clock.set_stage(Stage::Solver);
+            ++calls;
+            clock.begin_candidate_request();
+            generated = solver->next_candidate();
+            if (generated.status == "sat")
+                candidate = templ->instantiate(generated.valuation);
+            generated.valuation.clear();
+            clock.end_candidate_request();
+        }
+        const double generation_seconds = monotonic_seconds() - generation_started;
+        clock.check_deadline();
+        if (!candidate) {
+            if (generated.status == "unsat" && !last_failure.empty()) {
+                std::string reason =
+                    "The fixed-template candidate search was exhausted after unsuccessful certification.";
+                if (!last_reason.empty())
+                    reason += " Last " + last_failure + " result: " + last_reason;
+                finish_search("unknown", last_failure, reason);
+                return {"unknown", last_failure, reason, {}, {}};
+            }
+            const auto status = generated.status == "unsat" ? "notfound" : generated.status;
+            finish_search(status, "synthesis", generated.reason);
+            return {status, "synthesis", generated.reason, {}, {}};
+        }
+        // Match Epsum's boundary: instantiation has reduced the candidate. Rendering,
+        // backend setup and conversion belong to certification from this point.
         clock.enter_phase(Phase::Certification);
-    }
-    clock.set_stage(Stage::Candidate);
-    const auto prepared = positivity->prepare(rendered);
-    clock.check_deadline();
-    auto certify_stage = [&](Phase kind, Stage stage, auto &&check) {
-        clock.set_stage(stage);
-        clock.enter_phase(kind);
-        const double started = monotonic_seconds();
-        auto result = check();
-        const double seconds = monotonic_seconds() - started;
-        clock.enter_phase(Phase::Certification);
-        if (result.contains("seconds"))
-            result["kernel_seconds"] = result["seconds"];
-        result["seconds"] = seconds;
-        return result;
-    };
-    json positive;
-    if (prepared.value("prepared", false)) {
-        positive = certify_stage(Phase::Positivity, Stage::Positivity,
-                                 [&] { return positivity->check(); });
-    } else {
-        // Conversion is certification preparation, not a positivity kernel call.
-        positive = prepared;
-        positive.erase("prepared");
-        positive["kernel_seconds"] = 0.0;
-    }
-    clock.event("candidate_decision", {{"index", candidate_id}, {"positivity", positive}});
-    clock.check_deadline();
-    json mass = {{"decision", "not_run"}, {"seconds", nullptr}};
-    std::string failure;
-    if (positive.at("decision") != "accepted")
-        failure = "positivity";
-    else {
+        const double certification_started = clock.snapshot().certification();
+        clock.begin_certification();
+        const size_t candidate_id = state.candidates++;
+        clock.set_stage(Stage::Candidate);
+        const std::string rendered = render(*candidate, clock);
+        clock.event("candidate_ready",
+                    {{"index", candidate_id},
+                     {"search", search_id},
+                     {"block", block_id},
+                     {"candidate_request", calls},
+                     {"candidate_source", solver->candidate_source()},
+                     {"certificate", rendered},
+                     {"generation_seconds", generation_seconds},
+                     {"positivity", {{"decision", "pending"}, {"seconds", nullptr}}},
+                     {"finite_mass", {{"decision", "not_run"}, {"seconds", nullptr}}},
+                     {"certification", {{"decision", "pending"}, {"seconds", nullptr}}}});
+        if (!positivity) {
+            clock.set_stage(Stage::Setup);
+            clock.enter_phase(Phase::Setup);
+            positivity = std::make_unique<PositivityProcess>(options);
+            clock.event("positivity_runtime", positivity->metadata());
+            clock.enter_phase(Phase::Certification);
+        }
+        clock.set_stage(Stage::Candidate);
+        const auto prepared = positivity->prepare(rendered);
+        clock.check_deadline();
+        auto certify_stage = [&](Phase kind, Stage stage, auto &&check) {
+            clock.set_stage(stage);
+            clock.enter_phase(kind);
+            const double started = monotonic_seconds();
+            auto result = check();
+            const double seconds = monotonic_seconds() - started;
+            clock.enter_phase(Phase::Certification);
+            if (result.contains("seconds"))
+                result["kernel_seconds"] = result["seconds"];
+            result["seconds"] = seconds;
+            return result;
+        };
+        json positive;
+        if (prepared.value("prepared", false)) {
+            positive = certify_stage(Phase::Positivity, Stage::Positivity,
+                                     [&] { return positivity->check(); });
+        } else {
+            // Conversion is certification preparation, not a positivity kernel call.
+            positive = prepared;
+            positive.erase("prepared");
+            positive["kernel_seconds"] = 0.0;
+        }
+        clock.event("candidate_decision", {{"index", candidate_id}, {"positivity", positive}});
+        clock.check_deadline();
+        json mass = {{"decision", "not_run"}, {"seconds", nullptr}};
+        std::string failure;
+        if (positive.at("decision") != "accepted")
+            failure = "positivity";
+        else {
+            clock.event("candidate_decision",
+                        {{"index", candidate_id},
+                         {"finite_mass", {{"decision", "pending"}, {"seconds", nullptr}}}});
+            mass = certify_stage(Phase::FiniteMass, Stage::FiniteMass,
+                                 [&] { return finite_mass(*candidate, clock.deadline()); });
+            clock.event("candidate_decision", {{"index", candidate_id}, {"finite_mass", mass}});
+            clock.check_deadline();
+            if (mass.at("decision") != "accepted")
+                failure = "finite_mass";
+        }
+        const double certification_seconds = clock.snapshot().certification() - certification_started;
+        clock.end_certification();
         clock.event("candidate_decision",
                     {{"index", candidate_id},
-                     {"finite_mass", {{"decision", "pending"}, {"seconds", nullptr}}}});
-        mass = certify_stage(Phase::FiniteMass, Stage::FiniteMass,
-                             [&] { return finite_mass(*candidate, clock.deadline()); });
-        clock.event("candidate_decision", {{"index", candidate_id}, {"finite_mass", mass}});
-        clock.check_deadline();
-        if (mass.at("decision") != "accepted")
-            failure = "finite_mass";
+                     {"certification",
+                      {{"decision", failure.empty() ? "accepted" : "unknown"},
+                       {"seconds", certification_seconds},
+                       {"failure_stage", failure.empty() ? json(nullptr) : json(failure)}}}});
+        if (!failure.empty()) {
+            last_failure = failure;
+            last_reason = (failure == "positivity" ? positive : mass).value("reason", "");
+            clock.enter_phase(Phase::Synthesis);
+            clock.set_stage(Stage::Solver);
+            clock.check_deadline();
+            solver->block_candidate(candidate->numerator, candidate->denominator);
+            continue;
+        }
+        std::optional<RationalFunction> posterior;
+        {
+            clock.set_stage(Stage::Exit);
+            Transformer exit(candidate->ring(), variables);
+            posterior = (*candidate - exit.restrict(*candidate, block.guard)).reduced();
+        }
+        finish_search("success", "", "");
+        return {"success", "", "", rendered, std::move(posterior)};
     }
-    const double certification_seconds = clock.snapshot().certification() - certification_started;
-    clock.end_certification();
-    clock.event("candidate_decision",
-                {{"index", candidate_id},
-                 {"certification",
-                  {{"decision", failure.empty() ? "accepted" : "unknown"},
-                   {"seconds", certification_seconds},
-                   {"failure_stage", failure.empty() ? json(nullptr) : json(failure)}}}});
-    if (!failure.empty()) {
-        const auto reason = (failure == "positivity" ? positive : mass).value("reason", "");
-        finish_search("unknown", failure, reason);
-        return {"unknown", failure, reason, {}, {}};
-    }
-    std::optional<RationalFunction> posterior;
-    {
-        clock.set_stage(Stage::Exit);
-        Transformer exit(candidate->ring(), variables);
-        posterior = (*candidate - exit.restrict(*candidate, block.guard)).reduced();
-    }
-    finish_search("success", "", "");
-    return {"success", "", "", rendered, std::move(posterior)};
 }
 
 json worker(const std::string &program_file, const InferenceOptions &options, PhaseClock &clock) {

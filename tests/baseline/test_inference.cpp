@@ -70,7 +70,8 @@ void timing_consistent(const json &result) {
               "Python kernel time is absent.");
     }
 }
-void fixed_dense_search(const json &result, const std::vector<int> &n, const std::vector<int> &d) {
+void fixed_dense_search(const json &result, const std::vector<int> &n, const std::vector<int> &d,
+                        size_t expected_requests = 1) {
     const auto &statistics = result.at("statistics");
     check(statistics.at("template").at("numerator_degrees") == n &&
               statistics.at("template").at("denominator_degrees") == d,
@@ -86,9 +87,9 @@ void fixed_dense_search(const json &result, const std::vector<int> &n, const std
                   search.at("template_parameters") == numerator_count + denominator_count - 1,
               "The requested dense rectangle was not constructed.");
         check(search.at("completed") == true, "Search completion was not recorded.");
-        check(search.at("candidate_requests").at("started") == 1 &&
-                  search.at("candidate_requests").at("completed") == 1,
-              "Baseline did not make exactly one candidate request per loop.");
+        check(search.at("candidate_requests").at("started") == expected_requests &&
+                  search.at("candidate_requests").at("completed") == expected_requests,
+              "Baseline made an incorrect number of candidate requests per loop.");
         check(search.at("smt_checks").at("started") == search.at("smt_checks").at("completed"),
               "Completed SMT check counters disagree.");
         const auto &constraints = search.at("constraints");
@@ -221,7 +222,10 @@ while True:
         const auto infinite = temporary.program("infinite.pgcl", "nat x:=0; while(true){x:=x+1;}");
         const auto mass = run(infinite, {0}, {1});
         failure(mass, "unknown", "finite_mass");
-        fixed_dense_search(mass, {0}, {1});
+        fixed_dense_search(mass, {0}, {1}, 2);
+        check(mass.at("statistics").at("candidates").size() == 1 &&
+                  mass.at("reason").get<std::string>().find("exhaust") != std::string::npos,
+              "Finite-mass rejection did not exhaust the remaining template candidates.");
         const auto &mass_candidate = mass.at("statistics").at("candidates").at(0);
         check(mass_candidate.at("positivity").at("decision") == "accepted" &&
                   mass_candidate.at("finite_mass").at("decision") == "unknown" &&
@@ -233,7 +237,10 @@ while True:
                                           "if(y=0){y:=2;}else{{x:=0;}[1/2]{y:=y+1;}}}");
         const auto positive = run(gap, {1, 2}, {0, 1});
         failure(positive, "unknown", "positivity");
-        fixed_dense_search(positive, {1, 2}, {0, 1});
+        fixed_dense_search(positive, {1, 2}, {0, 1}, 2);
+        check(positive.at("statistics").at("candidates").size() == 1 &&
+                  positive.at("reason").get<std::string>().find("exhaust") != std::string::npos,
+              "Inconclusive positivity did not exhaust the remaining template candidates.");
         const auto &positive_candidate = positive.at("statistics").at("candidates").at(0);
         check(positive_candidate.at("positivity").at("decision") == "unknown" &&
                   positive_candidate.at("finite_mass").at("decision") == "not_run" &&

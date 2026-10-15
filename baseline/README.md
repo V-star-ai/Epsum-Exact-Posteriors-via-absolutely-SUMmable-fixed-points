@@ -38,8 +38,15 @@ the contents.
 Both tools use the same benchmark programs and template bounds.
 Both time synthesis through construction and reduction of the native candidate.
 Candidate rendering, Python initialization, conversion, and both baseline checks
-count as certification. Epsum retries after a conclusive zero-freeness rejection;
-the baseline checks one candidate per loop and stops if certification fails.
+count as certification. For each loop, the baseline constructs one dense template
+and reuses its constraints and solver. If positivity or finite-mass certification
+fails or is inconclusive, it blocks that rational candidate and requests another
+candidate from the same template. Blocking and subsequent candidate generation
+count as synthesis; all attempts share the global deadline. The first candidate
+that passes both checks determines the posterior. If the remaining search is
+exhausted after unsuccessful certification, the result remains inconclusive and
+retains the last failed certification stage. Solver failures and the global
+timeout terminate the search.
 
 ## Positivity Heuristic from Prodigy
 
