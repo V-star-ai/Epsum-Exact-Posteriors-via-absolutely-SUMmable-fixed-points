@@ -210,7 +210,7 @@ baseline initially synthesizes a candidate, but its positivity check rejects it
 because the candidate has negative coefficients. It then blocks this candidate
 and resumes synthesis, reaching the global timeout during the subsequent solver
 call. Epsum certifies the same signed candidate and infers the exact posterior.
-To make the role of positivity explicit, Table 3 reports the baseline’s
+To make the role of their positivity check explicit, Table 3 reports the baseline’s
 certification outcome for this example as “✗: unsuccessful”.
 
 ### Lightweight certification ablation: Figure 9
