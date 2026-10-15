@@ -1,4 +1,4 @@
-// Fixed-template synthesis with the Prodigy positivity rule and finite-mass certification.
+// Fixed-template synthesis with Prodigy positivity heuristics and finite-mass certification.
 #include "baseline.hpp"
 #include "driver/options.hpp"
 #include "finite_mass.h"
@@ -408,7 +408,7 @@ json worker(const std::string &program_file, const InferenceOptions &options, Ph
                 {{"program", program_file},
                  {"numerator_degrees", numerator},
                  {"denominator_degrees", denominator},
-                 {"certification", "Prodigy_SingleRationalFunction_then_finite_mass"}});
+                 {"certification", "Prodigy_positivity_portfolio_then_finite_mass"}});
     clock.set_stage(Stage::Parsing);
     auto program = frontend::parse_file(program_file);
     const auto blocks = frontend::split_program(program);
