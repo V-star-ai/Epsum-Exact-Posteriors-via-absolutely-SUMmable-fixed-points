@@ -1,4 +1,4 @@
-// The manuscript's instrumented biased random walk.
+// Instrumented biased random walk.
 
 nat x := 1;
 nat y := 0;

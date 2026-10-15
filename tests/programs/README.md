@@ -39,5 +39,5 @@ authors and distributes its source under the Apache License, Version 2.0. The
 license is reproduced in `PRODIGY-LICENSE`. Each modified program identifies its
 changes.
 
-`reset_walk.pgcl` is the project's running example. The remaining programs are
-direct regression examples created for this implementation.
+`reset_walk.pgcl` is an instrumented biased random-walk regression example.
+The remaining programs are direct regression examples created for this implementation.
