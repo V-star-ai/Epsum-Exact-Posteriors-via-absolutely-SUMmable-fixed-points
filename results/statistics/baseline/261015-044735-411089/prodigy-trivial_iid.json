@@ -1,0 +1,180 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "The fixed-template candidate search was exhausted after unsuccessful certification. Last positivity result: Prodigy's positivity checks could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 2.171215253,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 0,
+        "input": "((-1))/((-2) + X0)",
+        "kind": "loop",
+        "positivity_seconds": 0.186493135,
+        "posterior": null,
+        "runtime_setup_seconds": 1.866979856,
+        "statement_count": 4,
+        "status": "unknown",
+        "synthesis_seconds": 0.001509595
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2))/((1) + (-1/12)*X1 + (-1/12)*X1**2 + (-1/12)*X1**3 + (-1/12)*X1**4 + (-1/12)*X1**5 + (-1/12)*X1**6 + (-1/2)*X0 + (1/24)*X0*X1 + (1/24)*X0*X1**2 + (1/24)*X0*X1**3 + (1/24)*X0*X1**4 + (1/24)*X0*X1**5 + (1/24)*X0*X1**6)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 2.171208207
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 2.1092999986649374e-05,
+        "index": 0,
+        "positivity": {
+          "check_budget_seconds": 5.0,
+          "checks": [
+            {
+              "name": "SingleRationalFunction",
+              "raw_result": "none",
+              "seconds": 0.002523440999993909
+            },
+            {
+              "name": "SumPositivity",
+              "raw_result": "none",
+              "seconds": 0.01274278999994749
+            },
+            {
+              "name": "RationalFunctionDenomSign",
+              "raw_result": "none",
+              "seconds": 0.004625282000006337
+            },
+            {
+              "name": "IterateTermsHeuristic",
+              "raw_result": "none",
+              "seconds": 0.1629418119998718
+            }
+          ],
+          "decision": "unknown",
+          "kernel_seconds": 0.18620086199985053,
+          "prefix_terms": 10,
+          "raw_result": "none",
+          "reason": "Prodigy's positivity checks could not establish nonnegativity.",
+          "seconds": 0.18649284299999636
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "((-1))/((-2) + X0)",
+      "synthesis_seconds": 0.000141966
+    },
+    "positivity_runtime": {
+      "check_budget_seconds": 5.0,
+      "prefix_terms": 10,
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 2,
+          "started": 2
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 26,
+            "nonzero": 0,
+            "parameters": 14,
+            "terms": 175,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 13,
+        "failure_stage": "positivity",
+        "numerator_parameters": 1,
+        "reason": "The fixed-template candidate search was exhausted after unsuccessful certification. Last positivity result: Prodigy's positivity checks could not establish nonnegativity.",
+        "search": 0,
+        "setup_seconds": 0.001380729,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "unknown",
+        "template_parameters": 14
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_positivity_portfolio_then_finite_mass",
+      "denominator_degrees": [
+        1,
+        6,
+        0
+      ],
+      "literal_assignments": {
+        "body": 1,
+        "initialization": 2
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        0,
+        0,
+        0
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/prodigy/trivial_iid.txt",
+      "variable_count": 3,
+      "variables": [
+        "n",
+        "m",
+        "tmp"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "inconclusive",
+      "stage": "candidate_solver"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.171215253,
+      "finite_mass_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.186493135,
+      "runtime_setup_seconds": 1.866979856,
+      "statistics_seconds": 0.0008085259958079405,
+      "synthesis_seconds": 0.00322183,
+      "total_seconds": 2.1744370830000004
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    2.1744370830000004,
+    2.1759215309999997,
+    2.166656675
+  ]
+}

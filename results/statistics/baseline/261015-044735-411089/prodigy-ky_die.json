@@ -1,0 +1,170 @@
+{
+  "certificate": "(1) + (2/3)*X0 + (2/3)*X0**2 + (1/3)*X0**3 + (1/3)*X0**4 + (1/3)*X0**5 + (1/3)*X0**6 + (1/6)*X0**7*X1 + (1/6)*X0**7*X1**2 + (1/6)*X0**7*X1**3 + (1/6)*X0**7*X1**4 + (1/6)*X0**7*X1**5 + (1/6)*X0**7*X1**6",
+  "failure_stage": null,
+  "posterior": "(1/6)*X0**7*X1 + (1/6)*X0**7*X1**2 + (1/6)*X0**7*X1**3 + (1/6)*X0**7*X1**4 + (1/6)*X0**7*X1**5 + (1/6)*X0**7*X1**6",
+  "reason": "",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "(1) + (2/3)*X0 + (2/3)*X0**2 + (1/3)*X0**3 + (1/3)*X0**4 + (1/3)*X0**5 + (1/3)*X0**6 + (1/6)*X0**7*X1 + (1/6)*X0**7*X1**2 + (1/6)*X0**7*X1**3 + (1/6)*X0**7*X1**4 + (1/6)*X0**7*X1**5 + (1/6)*X0**7*X1**6",
+        "certification_seconds": 2.099665104,
+        "failure_stage": null,
+        "finite_mass_seconds": 0.00530548,
+        "index": 0,
+        "input": "(1)",
+        "kind": "loop",
+        "positivity_seconds": 0.10573231,
+        "posterior": "(1/6)*X0**7*X1 + (1/6)*X0**7*X1**2 + (1/6)*X0**7*X1**3 + (1/6)*X0**7*X1**4 + (1/6)*X0**7*X1**5 + (1/6)*X0**7*X1**6",
+        "runtime_setup_seconds": 1.873193642,
+        "statement_count": 1,
+        "status": "success",
+        "synthesis_seconds": 0.001306949
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "(1) + (2/3)*X0 + (2/3)*X0**2 + (1/3)*X0**3 + (1/3)*X0**4 + (1/3)*X0**5 + (1/3)*X0**6 + (1/6)*X0**7*X1 + (1/6)*X0**7*X1**2 + (1/6)*X0**7*X1**3 + (1/6)*X0**7*X1**4 + (1/6)*X0**7*X1**5 + (1/6)*X0**7*X1**6",
+        "certification": {
+          "decision": "accepted",
+          "failure_stage": null,
+          "seconds": 2.099588431
+        },
+        "finite_mass": {
+          "decision": "accepted",
+          "diagonal_denominator_degree": 0,
+          "diagonal_numerator_degree": 13,
+          "interval": "(0,1]",
+          "mass": "14/3",
+          "method": "Z3_algebraic_roots",
+          "pole": null,
+          "real_roots": 0,
+          "reason": "The reduced diagonal has no pole in (0,1]; mass is finite.",
+          "seconds": 0.005305196000108481
+        },
+        "generation_seconds": 4.578100015351083e-05,
+        "index": 0,
+        "positivity": {
+          "check_budget_seconds": 5.0,
+          "checks": [
+            {
+              "name": "FinitePolynomialPositivity",
+              "raw_result": "true",
+              "seconds": 0.10493315100006839
+            }
+          ],
+          "decision": "accepted",
+          "kernel_seconds": 0.10556786400002238,
+          "prefix_terms": 10,
+          "raw_result": "true",
+          "reason": "Prodigy certified nonnegativity: FinitePolynomialPositivity.",
+          "seconds": 0.10573211900009483
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": null,
+    "input": {
+      "distribution": "(1)",
+      "synthesis_seconds": 0.00011942100000000001
+    },
+    "positivity_runtime": {
+      "check_budget_seconds": 5.0,
+      "prefix_terms": 10,
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 56,
+            "nonzero": 0,
+            "parameters": 56,
+            "terms": 155,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 0,
+        "failure_stage": null,
+        "numerator_parameters": 56,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.001255537,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 56
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_positivity_portfolio_then_finite_mass",
+      "denominator_degrees": [
+        0,
+        0
+      ],
+      "literal_assignments": {
+        "body": 20,
+        "initialization": 2
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        7,
+        6
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/prodigy/ky_die.txt",
+      "variable_count": 2,
+      "variables": [
+        "s",
+        "die"
+      ]
+    },
+    "termination": {
+      "phase": "none",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.101166054,
+      "finite_mass_seconds": 0.00530548,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.10573231,
+      "runtime_setup_seconds": 1.873193642,
+      "statistics_seconds": 0.0009570440001880343,
+      "synthesis_seconds": 0.001659642,
+      "total_seconds": 2.102825696
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    2.100295468,
+    2.127572648,
+    2.102825696
+  ]
+}

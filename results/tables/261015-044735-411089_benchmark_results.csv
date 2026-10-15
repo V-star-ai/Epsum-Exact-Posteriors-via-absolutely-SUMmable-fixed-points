@@ -1,0 +1,52 @@
+﻿Source,Program,Epsum,,,baseline,,
+,,Total (s),Synthesis (s),Certification (s),Total (s),Synthesis (s),Certification (s)
+diabolo,bit_flip.txt,0.002930,0.002689,0.000241,2.539481,0.003999,positivity fail
+diabolo,cav_ex7.txt,0.001493,0.001239,0.000254,2.448297,0.003537,positivity fail
+diabolo,cav_ex7_prob.txt,0.001717,0.001466,0.000251,2.417988,0.003839,positivity fail
+diabolo,coupon5.txt,0.374495,0.373323,0.001172,5.559404,0.489624,positivity fail
+diabolo,coupon5_prob.txt,1.315533,1.314615,0.000918,11.923671,1.788742,positivity fail
+diabolo,double_geo.txt,0.000881,0.000701,0.000180,2.126002,0.002183,positivity fail
+diabolo,geo.txt,0.000565,0.000463,0.000102,2.119138,0.000544,2.118594
+diabolo,geo_pro.txt,0.000772,0.000659,0.000113,2.173407,0.002322,positivity fail
+diabolo,geo_pro_prob.txt,0.000736,0.000613,0.000123,2.156218,0.002063,positivity fail
+diabolo,grid.txt,0.105373,0.104998,0.000375,2.547595,0.105245,positivity fail
+diabolo,herman.txt,0.478404,0.477964,0.000440,3.453419,0.540626,positivity fail
+diabolo,herman3.txt,3.587121,3.586495,0.000626,6.812356,3.756766,positivity fail
+diabolo,israeli3.txt,0.183633,0.183255,0.000378,2.963331,0.230794,positivity fail
+diabolo,israeli3_prob.txt,0.257749,0.257307,0.000442,3.010746,0.264382,positivity fail
+diabolo,israeli4.txt,TO,TO,-,TO,TO,-
+diabolo,israeli4_prob.txt,TO,TO,-,TO,TO,-
+diabolo,ky_die_prob.txt,0.003805,0.003700,0.000105,2.202565,0.004015,2.198550
+diabolo,n_geo.txt,0.004349,0.004051,0.000298,2.199856,0.005853,positivity fail
+diabolo,simple_loop.txt,0.000529,0.000469,0.000060,2.112135,0.000573,2.111562
+diabolo,sum_geos.txt,0.000861,0.000641,0.000220,2.144553,0.002322,positivity fail
+ours,sample_matching.txt,8.062000,8.050590,0.011410,TO,TO,-
+polar,condand.txt,0.003452,0.003237,0.000215,2.142231,0.004928,positivity fail
+polar,coupon_collector.txt,0.001704,0.001557,0.000147,2.158099,0.003283,positivity fail
+polar,duelling_cowboys.txt,0.000689,0.000576,0.000113,2.072033,0.000698,2.071335
+polar,else_transform.txt,0.000584,0.000483,0.000101,2.084615,0.000569,2.084046
+polar,geo.txt,0.000769,0.000665,0.000104,2.099389,0.001132,2.098257
+polar,geo_power.txt,0.063884,fail,-,0.063085,fail,-
+polar,linear01.txt,0.005768,0.005268,0.000500,2.117456,0.006397,2.111059
+prodigy,17_die.txt,0.000832,0.000708,0.000124,2.164130,0.002408,positivity fail
+prodigy,bit_flip.txt,0.001658,0.001545,0.000113,2.138080,0.002572,positivity fail
+prodigy,brp_param.txt,0.005844,0.005282,0.000562,2.093187,0.006283,2.086904
+prodigy,condand.txt,0.011519,0.011271,0.000248,2.159635,0.011662,positivity fail
+prodigy,dep_bern.txt,0.001234,0.000991,0.000243,2.048588,0.002399,positivity fail
+prodigy,endless.txt,0.000497,0.000442,0.000055,2.075347,0.000426,2.074921
+prodigy,geo.txt,0.000778,0.000670,0.000108,2.072151,0.000778,2.071373
+prodigy,geo_2.txt,0.000661,0.000557,0.000104,2.094865,0.000631,2.094234
+prodigy,geo_param.txt,0.000702,0.000564,0.000138,2.119350,0.000600,2.118750
+prodigy,geo_shifted.txt,0.000705,0.000592,0.000113,2.083554,0.000584,2.082970
+prodigy,ky_die.txt,0.001644,0.001574,0.000070,2.102826,0.001660,2.101166
+prodigy,ky_die_2.txt,0.000638,0.000565,0.000073,2.091307,0.000682,2.090625
+prodigy,n_geo.txt,0.000643,0.000516,0.000127,2.133340,0.002297,positivity fail
+prodigy,nonterm.txt,0.004327,fail,-,0.003938,fail,-
+prodigy,random_walk.txt,0.007304,0.007244,fail,2.079467,0.009136,finite mass fail
+prodigy,seq_loops.txt,0.009508,0.009047,fail,2.777051,0.010959,positivity fail
+prodigy,skip_geom.txt,0.000680,0.000539,0.000141,2.075838,0.000554,2.075284
+prodigy,trivial_iid.txt,0.002128,0.001771,0.000357,2.174437,0.003222,positivity fail
+psi,die.txt,0.000894,0.000767,0.000127,2.165528,0.002415,positivity fail
+psi,ex3.txt,0.000553,0.000479,0.000074,2.062224,0.000542,2.061682
+psi,ex4.txt,0.000508,0.000439,0.000069,2.080791,0.000475,2.080316
+psi,fourcards.txt,0.004242,0.003995,0.000247,2.393976,0.006654,positivity fail

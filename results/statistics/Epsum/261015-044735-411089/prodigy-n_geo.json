@@ -1,0 +1,231 @@
+{
+  "certificate": "((1/4) + (1/2)*X0 + X0**2 + (-1/2)*X0**2*X1)/((1) + (-1)*X1 + (1/4)*X1**2)",
+  "posterior": "((1))/((4) + (-4)*X1 + X1**2)",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/4) + (1/2)*X0 + X0**2 + (-1/2)*X0**2*X1)/((1) + (-1)*X1 + (1/4)*X1**2)",
+        "certification_seconds": 0.000117339,
+        "index": 0,
+        "input": "X0**2",
+        "kind": "loop",
+        "posterior": "((1))/((4) + (-4)*X1 + X1**2)",
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.00024368700000000003
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/4) + (1/2)*X0 + X0**2 + (-1/2)*X0**2*X1)/((1) + (-1)*X1 + (1/4)*X1**2)",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                2
+              ],
+              "terms": 3,
+              "variables": 1
+            },
+            "before": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                0,
+                2,
+                0
+              ],
+              "terms": 3,
+              "variables": 3
+            }
+          },
+          "method": "schur",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "coefficient_dominance": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "elementary_screen": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "exact_point": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "real_sign_change": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "schur": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "support_compression": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            }
+          },
+          "seconds": 2.022900002884853e-05,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 4.249998255545506e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 3.93200002690719e-06
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 1.5610000900778687e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "schur",
+              "method": "schur",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 2.4920000214478932e-06
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 1.6262999906757614e-05,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "X0**2",
+      "synthesis_seconds": 8.917200000000002e-05
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 8,
+            "nonzero": 0,
+            "parameters": 8,
+            "terms": 17,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 2,
+        "numerator_parameters": 6,
+        "search": 0,
+        "setup_seconds": 0.000223647,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 8
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        0,
+        2,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 1,
+        "initialization": 3
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        2,
+        1,
+        0
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/prodigy/n_geo.txt",
+      "variable_count": 3,
+      "variables": [
+        "n",
+        "c",
+        "tmp"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.000127305,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.0002750699998159689,
+      "synthesis_seconds": 0.000516431,
+      "total_seconds": 0.000643736
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.00071028,
+    0.000637158,
+    0.000643736
+  ]
+}

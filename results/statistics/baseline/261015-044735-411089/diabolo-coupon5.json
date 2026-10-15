@@ -1,0 +1,193 @@
+{
+  "certificate": null,
+  "failure_stage": "positivity",
+  "posterior": null,
+  "reason": "The fixed-template candidate search was exhausted after unsuccessful certification. Last positivity result: Prodigy's positivity checks could not establish nonnegativity.",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 5.069780425,
+        "failure_stage": "positivity",
+        "finite_mass_seconds": 0.0,
+        "index": 0,
+        "input": "(1)",
+        "kind": "loop",
+        "positivity_seconds": 2.809737821,
+        "posterior": null,
+        "runtime_setup_seconds": 1.941693603,
+        "statement_count": 3,
+        "status": "unknown",
+        "synthesis_seconds": 0.48776155600000004
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1) + (-2)*X5 + (7/5)*X5**2 + (-2/5)*X5**3 + (24/625)*X5**4 + (1/5)*X4*X5*X6**4 + (-9/25)*X4*X5**2*X6**4 + (26/125)*X4*X5**3*X6**4 + (-24/625)*X4*X5**4*X6**4 + (1/5)*X3*X5*X6**3 + (-9/25)*X3*X5**2*X6**3 + (26/125)*X3*X5**3*X6**3 + (-24/625)*X3*X5**4*X6**3 + (1/25)*X3*X4*X5**2*X6**3 + (1/25)*X3*X4*X5**2*X6**4 + (-7/125)*X3*X4*X5**3*X6**3 + (-7/125)*X3*X4*X5**3*X6**4 + (12/625)*X3*X4*X5**4*X6**3 + (12/625)*X3*X4*X5**4*X6**4 + (1/5)*X2*X5*X6**2 + (-9/25)*X2*X5**2*X6**2 + (26/125)*X2*X5**3*X6**2 + (-24/625)*X2*X5**4*X6**2 + (1/25)*X2*X4*X5**2*X6**2 + (1/25)*X2*X4*X5**2*X6**4 + (-7/125)*X2*X4*X5**3*X6**2 + (-7/125)*X2*X4*X5**3*X6**4 + (12/625)*X2*X4*X5**4*X6**2 + (12/625)*X2*X4*X5**4*X6**4 + (1/25)*X2*X3*X5**2*X6**2 + (1/25)*X2*X3*X5**2*X6**3 + (-7/125)*X2*X3*X5**3*X6**2 + (-7/125)*X2*X3*X5**3*X6**3 + (12/625)*X2*X3*X5**4*X6**2 + (12/625)*X2*X3*X5**4*X6**3 + (2/125)*X2*X3*X4*X5**3*X6**2 + (2/125)*X2*X3*X4*X5**3*X6**3 + (2/125)*X2*X3*X4*X5**3*X6**4 + (-8/625)*X2*X3*X4*X5**4*X6**2 + (-8/625)*X2*X3*X4*X5**4*X6**3 + (-8/625)*X2*X3*X4*X5**4*X6**4 + (1/5)*X1*X5*X6 + (-9/25)*X1*X5**2*X6 + (26/125)*X1*X5**3*X6 + (-24/625)*X1*X5**4*X6 + (1/25)*X1*X4*X5**2*X6 + (1/25)*X1*X4*X5**2*X6**4 + (-7/125)*X1*X4*X5**3*X6 + (-7/125)*X1*X4*X5**3*X6**4 + (12/625)*X1*X4*X5**4*X6 + (12/625)*X1*X4*X5**4*X6**4 + (1/25)*X1*X3*X5**2*X6 + (1/25)*X1*X3*X5**2*X6**3 + (-7/125)*X1*X3*X5**3*X6 + (-7/125)*X1*X3*X5**3*X6**3 + (12/625)*X1*X3*X5**4*X6 + (12/625)*X1*X3*X5**4*X6**3 + (2/125)*X1*X3*X4*X5**3*X6 + (2/125)*X1*X3*X4*X5**3*X6**3 + (2/125)*X1*X3*X4*X5**3*X6**4 + (-8/625)*X1*X3*X4*X5**4*X6 + (-8/625)*X1*X3*X4*X5**4*X6**3 + (-8/625)*X1*X3*X4*X5**4*X6**4 + (1/25)*X1*X2*X5**2*X6 + (1/25)*X1*X2*X5**2*X6**2 + (-7/125)*X1*X2*X5**3*X6 + (-7/125)*X1*X2*X5**3*X6**2 + (12/625)*X1*X2*X5**4*X6 + (12/625)*X1*X2*X5**4*X6**2 + (2/125)*X1*X2*X4*X5**3*X6 + (2/125)*X1*X2*X4*X5**3*X6**2 + (2/125)*X1*X2*X4*X5**3*X6**4 + (-8/625)*X1*X2*X4*X5**4*X6 + (-8/625)*X1*X2*X4*X5**4*X6**2 + (-8/625)*X1*X2*X4*X5**4*X6**4 + (2/125)*X1*X2*X3*X5**3*X6 + (2/125)*X1*X2*X3*X5**3*X6**2 + (2/125)*X1*X2*X3*X5**3*X6**3 + (-8/625)*X1*X2*X3*X5**4*X6 + (-8/625)*X1*X2*X3*X5**4*X6**2 + (-8/625)*X1*X2*X3*X5**4*X6**3 + (6/625)*X1*X2*X3*X4*X5**4*X6 + (6/625)*X1*X2*X3*X4*X5**4*X6**2 + (6/625)*X1*X2*X3*X4*X5**4*X6**3 + (6/625)*X1*X2*X3*X4*X5**4*X6**4 + (1/5)*X0*X5 + (-9/25)*X0*X5**2 + (26/125)*X0*X5**3 + (-24/625)*X0*X5**4 + (1/25)*X0*X4*X5**2 + (1/25)*X0*X4*X5**2*X6**4 + (-7/125)*X0*X4*X5**3 + (-7/125)*X0*X4*X5**3*X6**4 + (12/625)*X0*X4*X5**4 + (12/625)*X0*X4*X5**4*X6**4 + (1/25)*X0*X3*X5**2 + (1/25)*X0*X3*X5**2*X6**3 + (-7/125)*X0*X3*X5**3 + (-7/125)*X0*X3*X5**3*X6**3 + (12/625)*X0*X3*X5**4 + (12/625)*X0*X3*X5**4*X6**3 + (2/125)*X0*X3*X4*X5**3 + (2/125)*X0*X3*X4*X5**3*X6**3 + (2/125)*X0*X3*X4*X5**3*X6**4 + (-8/625)*X0*X3*X4*X5**4 + (-8/625)*X0*X3*X4*X5**4*X6**3 + (-8/625)*X0*X3*X4*X5**4*X6**4 + (1/25)*X0*X2*X5**2 + (1/25)*X0*X2*X5**2*X6**2 + (-7/125)*X0*X2*X5**3 + (-7/125)*X0*X2*X5**3*X6**2 + (12/625)*X0*X2*X5**4 + (12/625)*X0*X2*X5**4*X6**2 + (2/125)*X0*X2*X4*X5**3 + (2/125)*X0*X2*X4*X5**3*X6**2 + (2/125)*X0*X2*X4*X5**3*X6**4 + (-8/625)*X0*X2*X4*X5**4 + (-8/625)*X0*X2*X4*X5**4*X6**2 + (-8/625)*X0*X2*X4*X5**4*X6**4 + (2/125)*X0*X2*X3*X5**3 + (2/125)*X0*X2*X3*X5**3*X6**2 + (2/125)*X0*X2*X3*X5**3*X6**3 + (-8/625)*X0*X2*X3*X5**4 + (-8/625)*X0*X2*X3*X5**4*X6**2 + (-8/625)*X0*X2*X3*X5**4*X6**3 + (6/625)*X0*X2*X3*X4*X5**4 + (6/625)*X0*X2*X3*X4*X5**4*X6**2 + (6/625)*X0*X2*X3*X4*X5**4*X6**3 + (6/625)*X0*X2*X3*X4*X5**4*X6**4 + (1/25)*X0*X1*X5**2 + (1/25)*X0*X1*X5**2*X6 + (-7/125)*X0*X1*X5**3 + (-7/125)*X0*X1*X5**3*X6 + (12/625)*X0*X1*X5**4 + (12/625)*X0*X1*X5**4*X6 + (2/125)*X0*X1*X4*X5**3 + (2/125)*X0*X1*X4*X5**3*X6 + (2/125)*X0*X1*X4*X5**3*X6**4 + (-8/625)*X0*X1*X4*X5**4 + (-8/625)*X0*X1*X4*X5**4*X6 + (-8/625)*X0*X1*X4*X5**4*X6**4 + (2/125)*X0*X1*X3*X5**3 + (2/125)*X0*X1*X3*X5**3*X6 + (2/125)*X0*X1*X3*X5**3*X6**3 + (-8/625)*X0*X1*X3*X5**4 + (-8/625)*X0*X1*X3*X5**4*X6 + (-8/625)*X0*X1*X3*X5**4*X6**3 + (6/625)*X0*X1*X3*X4*X5**4 + (6/625)*X0*X1*X3*X4*X5**4*X6 + (6/625)*X0*X1*X3*X4*X5**4*X6**3 + (6/625)*X0*X1*X3*X4*X5**4*X6**4 + (2/125)*X0*X1*X2*X5**3 + (2/125)*X0*X1*X2*X5**3*X6 + (2/125)*X0*X1*X2*X5**3*X6**2 + (-8/625)*X0*X1*X2*X5**4 + (-8/625)*X0*X1*X2*X5**4*X6 + (-8/625)*X0*X1*X2*X5**4*X6**2 + (6/625)*X0*X1*X2*X4*X5**4 + (6/625)*X0*X1*X2*X4*X5**4*X6 + (6/625)*X0*X1*X2*X4*X5**4*X6**2 + (6/625)*X0*X1*X2*X4*X5**4*X6**4 + (6/625)*X0*X1*X2*X3*X5**4 + (6/625)*X0*X1*X2*X3*X5**4*X6 + (6/625)*X0*X1*X2*X3*X5**4*X6**2 + (6/625)*X0*X1*X2*X3*X5**4*X6**3 + (24/3125)*X0*X1*X2*X3*X4*X5**5 + (24/3125)*X0*X1*X2*X3*X4*X5**5*X6 + (24/3125)*X0*X1*X2*X3*X4*X5**5*X6**2 + (24/3125)*X0*X1*X2*X3*X4*X5**5*X6**3 + (24/3125)*X0*X1*X2*X3*X4*X5**5*X6**4)/((1) + (-2)*X5 + (7/5)*X5**2 + (-2/5)*X5**3 + (24/625)*X5**4)",
+        "certification": {
+          "decision": "unknown",
+          "failure_stage": "positivity",
+          "seconds": 5.069772588999999
+        },
+        "finite_mass": {
+          "decision": "not_run",
+          "seconds": null
+        },
+        "generation_seconds": 0.004041121000000203,
+        "index": 0,
+        "positivity": {
+          "check_budget_seconds": 5.0,
+          "checks": [
+            {
+              "name": "SingleRationalFunction",
+              "raw_result": "none",
+              "seconds": 1.6310869069999967
+            },
+            {
+              "name": "SumPositivity",
+              "raw_result": "none",
+              "seconds": 0.2752472829999988
+            },
+            {
+              "name": "RationalFunctionDenomSign",
+              "raw_result": "exception",
+              "reason": "PolynomialError: multivariate polynomials not supported",
+              "seconds": 0.6389390519999836
+            },
+            {
+              "name": "IterateTermsHeuristic",
+              "raw_result": "none",
+              "seconds": 0.2431925539999895
+            }
+          ],
+          "decision": "unknown",
+          "kernel_seconds": 2.809379933999992,
+          "prefix_terms": 10,
+          "raw_result": "none",
+          "reason": "Prodigy's positivity checks could not establish nonnegativity.",
+          "seconds": 2.809737625999986
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": "positivity",
+    "input": {
+      "distribution": "(1)",
+      "synthesis_seconds": 0.00011694899999999998
+    },
+    "positivity_runtime": {
+      "check_budget_seconds": 5.0,
+      "prefix_terms": 10,
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 2,
+          "started": 2
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 1040,
+            "nonzero": 0,
+            "parameters": 964,
+            "terms": 5615,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 4,
+        "failure_stage": "positivity",
+        "numerator_parameters": 960,
+        "reason": "The fixed-template candidate search was exhausted after unsuccessful certification. Last positivity result: Prodigy's positivity checks could not establish nonnegativity.",
+        "search": 0,
+        "setup_seconds": 0.369865107,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "unknown",
+        "template_parameters": 964
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_positivity_portfolio_then_finite_mass",
+      "denominator_degrees": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "literal_assignments": {
+        "body": 5,
+        "initialization": 7
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        4
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/diabolo/coupon5.txt",
+      "variable_count": 7,
+      "variables": [
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "count",
+        "c"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "inconclusive",
+      "stage": "candidate_solver"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 5.069780425,
+      "finite_mass_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 2.809737821,
+      "runtime_setup_seconds": 1.941693603,
+      "statistics_seconds": 0.0023370139997496153,
+      "synthesis_seconds": 0.489623602,
+      "total_seconds": 5.559404027
+    }
+  },
+  "status": "unknown",
+  "run_total_seconds": [
+    5.563870043,
+    5.559404027,
+    5.164153628
+  ]
+}

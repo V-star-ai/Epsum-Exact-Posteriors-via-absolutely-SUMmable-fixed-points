@@ -1,0 +1,127 @@
+{
+  "certificate": null,
+  "posterior": null,
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 0,
+        "input": "(1/16) + (1/16)*X3 + (1/16)*X2 + (1/16)*X2*X3 + (1/16)*X1 + (1/16)*X1*X3 + (1/16)*X1*X2 + (1/16)*X1*X2*X3 + (1/16)*X0 + (1/16)*X0*X3 + (1/16)*X0*X2 + (1/16)*X0*X2*X3 + (1/16)*X0*X1 + (1/16)*X0*X1*X3 + (1/16)*X0*X1*X2 + (1/16)*X0*X1*X2*X3",
+        "kind": "loop_free",
+        "posterior": "(1/16) + (1/16)*X3*X4 + (1/16)*X2*X4 + (1/16)*X2*X3*X4**2 + (1/16)*X1*X4 + (1/16)*X1*X3*X4**2 + (1/16)*X1*X2*X4**2 + (1/16)*X1*X2*X3*X4**3 + (1/16)*X0*X4 + (1/16)*X0*X3*X4**2 + (1/16)*X0*X2*X4**2 + (1/16)*X0*X2*X3*X4**3 + (1/16)*X0*X1*X4**2 + (1/16)*X0*X1*X3*X4**3 + (1/16)*X0*X1*X2*X4**3 + (1/16)*X0*X1*X2*X3*X4**4",
+        "statement_count": 4,
+        "status": "success",
+        "synthesis_seconds": 3.603200000000008e-05
+      },
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 1,
+        "input": "(1/16) + (1/16)*X3*X4 + (1/16)*X2*X4 + (1/16)*X2*X3*X4**2 + (1/16)*X1*X4 + (1/16)*X1*X3*X4**2 + (1/16)*X1*X2*X4**2 + (1/16)*X1*X2*X3*X4**3 + (1/16)*X0*X4 + (1/16)*X0*X3*X4**2 + (1/16)*X0*X2*X4**2 + (1/16)*X0*X2*X3*X4**3 + (1/16)*X0*X1*X4**2 + (1/16)*X0*X1*X3*X4**3 + (1/16)*X0*X1*X2*X4**3 + (1/16)*X0*X1*X2*X3*X4**4",
+        "kind": "loop",
+        "posterior": null,
+        "statement_count": 15,
+        "status": "timeout",
+        "synthesis_seconds": 59.999265820999995
+      }
+    ],
+    "candidates": [],
+    "input": {
+      "distribution": "(1/16) + (1/16)*X3 + (1/16)*X2 + (1/16)*X2*X3 + (1/16)*X1 + (1/16)*X1*X3 + (1/16)*X1*X2 + (1/16)*X1*X2*X3 + (1/16)*X0 + (1/16)*X0*X3 + (1/16)*X0*X2 + (1/16)*X0*X2*X3 + (1/16)*X0*X1 + (1/16)*X0*X1*X3 + (1/16)*X0*X1*X2 + (1/16)*X0*X1*X2*X3",
+      "synthesis_seconds": 0.00017434300000000003
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 1,
+        "candidate_requests": {
+          "completed": 0,
+          "started": 0
+        },
+        "completed": false,
+        "denominator_parameters": 6,
+        "numerator_parameters": 10240,
+        "search": 0,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "interrupted",
+        "template_parameters": 10246
+      }
+    ],
+    "template": {
+      "block_count": 2,
+      "denominator_degrees": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 14,
+        "initialization": 7
+      },
+      "loop_count": 1,
+      "loop_free_count": 1,
+      "numerator_degrees": [
+        1,
+        1,
+        1,
+        1,
+        4,
+        7,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/diabolo/israeli4_prob.txt",
+      "variable_count": 11,
+      "variables": [
+        "process1",
+        "process2",
+        "process3",
+        "process4",
+        "sum",
+        "count",
+        "oldprocess1",
+        "oldprocess2",
+        "oldprocess3",
+        "oldprocess4",
+        "temp"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "deadline",
+      "stage": "symbolic_transformation"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.02920827100376755,
+      "synthesis_seconds": 59.999839972,
+      "total_seconds": 59.999839972
+    }
+  },
+  "status": "timeout",
+  "run_total_seconds": [
+    59.999851681,
+    59.999839972,
+    59.999635957
+  ]
+}

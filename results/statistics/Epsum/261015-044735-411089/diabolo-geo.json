@@ -1,0 +1,200 @@
+{
+  "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+  "posterior": "((-1))/((-2) + X0)",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+        "certification_seconds": 9.3199e-05,
+        "index": 0,
+        "input": "(1/2) + (1/2)*X1",
+        "kind": "loop",
+        "posterior": "((-1))/((-2) + X0)",
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.00014674799999999998
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2) + (1/2)*X1)/((1) + (-1/2)*X0)",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                1
+              ],
+              "terms": 2,
+              "variables": 1
+            },
+            "before": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                1,
+                0
+              ],
+              "terms": 2,
+              "variables": 2
+            }
+          },
+          "method": "coefficient_dominance",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "coefficient_dominance": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "elementary_screen": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "support_compression": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            }
+          },
+          "seconds": 8.722999979227097e-06,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 4.429999762578518e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 4.165999996530445e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "coefficient_dominance",
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 1.1819999770068534e-06
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 8.6840000221855e-06,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "(1/2) + (1/2)*X1",
+      "synthesis_seconds": 0.00011609199999999999
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 4,
+            "nonzero": 0,
+            "parameters": 3,
+            "terms": 8,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "numerator_parameters": 2,
+        "search": 0,
+        "setup_seconds": 0.000134121,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 3
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        1,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 1
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        0,
+        1
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/diabolo/geo.txt",
+      "variable_count": 2,
+      "variables": [
+        "x",
+        "temp"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.000102284,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.000284326000070223,
+      "synthesis_seconds": 0.000463081,
+      "total_seconds": 0.000565365
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.0006348469999999999,
+    0.000565365,
+    0.000535065
+  ]
+}

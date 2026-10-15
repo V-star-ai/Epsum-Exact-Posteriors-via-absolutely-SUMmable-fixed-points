@@ -1,0 +1,173 @@
+{
+  "certificate": "((1/2)*X1**3 + X0)/((1) + (-1/2)*X1)",
+  "failure_stage": null,
+  "posterior": "((-1)*X1**3)/((-2) + X1)",
+  "reason": "",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "((1/2)*X1**3 + X0)/((1) + (-1/2)*X1)",
+        "certification_seconds": 2.081695092,
+        "failure_stage": null,
+        "finite_mass_seconds": 0.004760325,
+        "index": 0,
+        "input": "X0",
+        "kind": "loop",
+        "positivity_seconds": 0.080155452,
+        "posterior": "((-1)*X1**3)/((-2) + X1)",
+        "runtime_setup_seconds": 1.884655905,
+        "statement_count": 2,
+        "status": "success",
+        "synthesis_seconds": 0.000276645
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/2)*X1**3 + X0)/((1) + (-1/2)*X1)",
+        "certification": {
+          "decision": "accepted",
+          "failure_stage": null,
+          "seconds": 2.081607064
+        },
+        "finite_mass": {
+          "decision": "accepted",
+          "diagonal_denominator_degree": 1,
+          "diagonal_numerator_degree": 3,
+          "interval": "(0,1]",
+          "mass": "3",
+          "method": "Z3_algebraic_roots",
+          "pole": null,
+          "real_roots": 1,
+          "reason": "The reduced diagonal has no pole in (0,1]; mass is finite.",
+          "seconds": 0.004760209000096438
+        },
+        "generation_seconds": 1.3560000070356182e-05,
+        "index": 0,
+        "positivity": {
+          "check_budget_seconds": 5.0,
+          "checks": [
+            {
+              "name": "SingleRationalFunction",
+              "raw_result": "true",
+              "seconds": 0.07926597400000901
+            }
+          ],
+          "decision": "accepted",
+          "kernel_seconds": 0.07993311900008848,
+          "prefix_terms": 10,
+          "raw_result": "true",
+          "reason": "Prodigy certified nonnegativity: SingleRationalFunction.",
+          "seconds": 0.08015510899986111
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": null,
+    "input": {
+      "distribution": "X0",
+      "synthesis_seconds": 0.00010113699999999998
+    },
+    "positivity_runtime": {
+      "check_budget_seconds": 5.0,
+      "prefix_terms": 10,
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 12,
+            "nonzero": 0,
+            "parameters": 9,
+            "terms": 18,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "failure_stage": null,
+        "numerator_parameters": 8,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.000259434,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 9
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_positivity_portfolio_then_finite_mass",
+      "denominator_degrees": [
+        0,
+        1,
+        0
+      ],
+      "literal_assignments": {
+        "body": 2,
+        "initialization": 3
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        3,
+        0
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/prodigy/geo_shifted.txt",
+      "variable_count": 3,
+      "variables": [
+        "x",
+        "c",
+        "temp"
+      ]
+    },
+    "termination": {
+      "phase": "none",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.082969821,
+      "finite_mass_seconds": 0.004760325,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.080155452,
+      "runtime_setup_seconds": 1.884655905,
+      "statistics_seconds": 0.0007667679999485699,
+      "synthesis_seconds": 0.000584415,
+      "total_seconds": 2.083554236
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    2.0664770789999998,
+    2.083554236,
+    2.1103720380000004
+  ]
+}

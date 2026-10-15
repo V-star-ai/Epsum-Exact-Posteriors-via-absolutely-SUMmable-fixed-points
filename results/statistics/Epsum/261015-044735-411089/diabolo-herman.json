@@ -1,0 +1,235 @@
+{
+  "certificate": "((1/8) + (-5/64)*X4 + (1/64)*X4*X5*X6*X7 + (1/128)*X4**2 + (-1/128)*X4**2*X5*X6*X7 + (1/8)*X2*X3 + (-5/64)*X2*X3*X4 + (1/16)*X2*X3*X4*X5*X6 + (1/64)*X2*X3*X4*X5*X6*X7 + (1/128)*X2*X3*X4**2 + (-1/128)*X2*X3*X4**2*X5*X6*X7 + (1/8)*X1*X3 + (-5/64)*X1*X3*X4 + (1/16)*X1*X3*X4*X5*X7 + (1/64)*X1*X3*X4*X5*X6*X7 + (1/128)*X1*X3*X4**2 + (-1/128)*X1*X3*X4**2*X5*X6*X7 + (1/8)*X1*X2*X3**2 + (-5/64)*X1*X2*X3**2*X4 + (1/16)*X1*X2*X3**2*X4*X5*X6 + (1/64)*X1*X2*X3**2*X4*X5*X6*X7 + (1/128)*X1*X2*X3**2*X4**2 + (-1/128)*X1*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X3 + (-5/64)*X0*X3*X4 + (1/16)*X0*X3*X4*X6*X7 + (1/64)*X0*X3*X4*X5*X6*X7 + (1/128)*X0*X3*X4**2 + (-1/128)*X0*X3*X4**2*X5*X6*X7 + (1/8)*X0*X2*X3**2 + (-5/64)*X0*X2*X3**2*X4 + (1/16)*X0*X2*X3**2*X4*X6*X7 + (1/64)*X0*X2*X3**2*X4*X5*X6*X7 + (1/128)*X0*X2*X3**2*X4**2 + (-1/128)*X0*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X3**2 + (-5/64)*X0*X1*X3**2*X4 + (1/16)*X0*X1*X3**2*X4*X5*X7 + (1/64)*X0*X1*X3**2*X4*X5*X6*X7 + (1/128)*X0*X1*X3**2*X4**2 + (-1/128)*X0*X1*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X2*X3**3 + (-5/64)*X0*X1*X2*X3**3*X4 + (1/64)*X0*X1*X2*X3**3*X4*X5*X6*X7 + (1/128)*X0*X1*X2*X3**3*X4**2 + (-1/128)*X0*X1*X2*X3**3*X4**2*X5*X6*X7)/((1) + (-3/4)*X4 + (1/8)*X4**2)",
+  "posterior": "(X2*X3 + (-5/8)*X2*X3*X4 + (1/2)*X2*X3*X4*X5*X6 + (1/8)*X2*X3*X4*X5*X6*X7 + (1/16)*X2*X3*X4**2 + (-1/16)*X2*X3*X4**2*X5*X6*X7 + X1*X3 + (-5/8)*X1*X3*X4 + (1/2)*X1*X3*X4*X5*X7 + (1/8)*X1*X3*X4*X5*X6*X7 + (1/16)*X1*X3*X4**2 + (-1/16)*X1*X3*X4**2*X5*X6*X7 + X0*X3 + (-5/8)*X0*X3*X4 + (1/2)*X0*X3*X4*X6*X7 + (1/8)*X0*X3*X4*X5*X6*X7 + (1/16)*X0*X3*X4**2 + (-1/16)*X0*X3*X4**2*X5*X6*X7)/((8) + (-6)*X4 + X4**2)",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 0,
+        "input": "(1/8) + (1/8)*X2 + (1/8)*X1 + (1/8)*X1*X2 + (1/8)*X0 + (1/8)*X0*X2 + (1/8)*X0*X1 + (1/8)*X0*X1*X2",
+        "kind": "loop_free",
+        "posterior": "(1/8) + (1/8)*X2*X3 + (1/8)*X1*X3 + (1/8)*X1*X2*X3**2 + (1/8)*X0*X3 + (1/8)*X0*X2*X3**2 + (1/8)*X0*X1*X3**2 + (1/8)*X0*X1*X2*X3**3",
+        "statement_count": 3,
+        "status": "success",
+        "synthesis_seconds": 2.5162999999999976e-05
+      },
+      {
+        "certificate": "((1/8) + (-5/64)*X4 + (1/64)*X4*X5*X6*X7 + (1/128)*X4**2 + (-1/128)*X4**2*X5*X6*X7 + (1/8)*X2*X3 + (-5/64)*X2*X3*X4 + (1/16)*X2*X3*X4*X5*X6 + (1/64)*X2*X3*X4*X5*X6*X7 + (1/128)*X2*X3*X4**2 + (-1/128)*X2*X3*X4**2*X5*X6*X7 + (1/8)*X1*X3 + (-5/64)*X1*X3*X4 + (1/16)*X1*X3*X4*X5*X7 + (1/64)*X1*X3*X4*X5*X6*X7 + (1/128)*X1*X3*X4**2 + (-1/128)*X1*X3*X4**2*X5*X6*X7 + (1/8)*X1*X2*X3**2 + (-5/64)*X1*X2*X3**2*X4 + (1/16)*X1*X2*X3**2*X4*X5*X6 + (1/64)*X1*X2*X3**2*X4*X5*X6*X7 + (1/128)*X1*X2*X3**2*X4**2 + (-1/128)*X1*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X3 + (-5/64)*X0*X3*X4 + (1/16)*X0*X3*X4*X6*X7 + (1/64)*X0*X3*X4*X5*X6*X7 + (1/128)*X0*X3*X4**2 + (-1/128)*X0*X3*X4**2*X5*X6*X7 + (1/8)*X0*X2*X3**2 + (-5/64)*X0*X2*X3**2*X4 + (1/16)*X0*X2*X3**2*X4*X6*X7 + (1/64)*X0*X2*X3**2*X4*X5*X6*X7 + (1/128)*X0*X2*X3**2*X4**2 + (-1/128)*X0*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X3**2 + (-5/64)*X0*X1*X3**2*X4 + (1/16)*X0*X1*X3**2*X4*X5*X7 + (1/64)*X0*X1*X3**2*X4*X5*X6*X7 + (1/128)*X0*X1*X3**2*X4**2 + (-1/128)*X0*X1*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X2*X3**3 + (-5/64)*X0*X1*X2*X3**3*X4 + (1/64)*X0*X1*X2*X3**3*X4*X5*X6*X7 + (1/128)*X0*X1*X2*X3**3*X4**2 + (-1/128)*X0*X1*X2*X3**3*X4**2*X5*X6*X7)/((1) + (-3/4)*X4 + (1/8)*X4**2)",
+        "certification_seconds": 0.000401213,
+        "index": 1,
+        "input": "(1/8) + (1/8)*X2*X3 + (1/8)*X1*X3 + (1/8)*X1*X2*X3**2 + (1/8)*X0*X3 + (1/8)*X0*X2*X3**2 + (1/8)*X0*X1*X3**2 + (1/8)*X0*X1*X2*X3**3",
+        "kind": "loop",
+        "posterior": "(X2*X3 + (-5/8)*X2*X3*X4 + (1/2)*X2*X3*X4*X5*X6 + (1/8)*X2*X3*X4*X5*X6*X7 + (1/16)*X2*X3*X4**2 + (-1/16)*X2*X3*X4**2*X5*X6*X7 + X1*X3 + (-5/8)*X1*X3*X4 + (1/2)*X1*X3*X4*X5*X7 + (1/8)*X1*X3*X4*X5*X6*X7 + (1/16)*X1*X3*X4**2 + (-1/16)*X1*X3*X4**2*X5*X6*X7 + X0*X3 + (-5/8)*X0*X3*X4 + (1/2)*X0*X3*X4*X6*X7 + (1/8)*X0*X3*X4*X5*X6*X7 + (1/16)*X0*X3*X4**2 + (-1/16)*X0*X3*X4**2*X5*X6*X7)/((8) + (-6)*X4 + X4**2)",
+        "statement_count": 10,
+        "status": "success",
+        "synthesis_seconds": 0.47744902100000003
+      }
+    ],
+    "candidates": [
+      {
+        "block": 1,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "((1/8) + (-5/64)*X4 + (1/64)*X4*X5*X6*X7 + (1/128)*X4**2 + (-1/128)*X4**2*X5*X6*X7 + (1/8)*X2*X3 + (-5/64)*X2*X3*X4 + (1/16)*X2*X3*X4*X5*X6 + (1/64)*X2*X3*X4*X5*X6*X7 + (1/128)*X2*X3*X4**2 + (-1/128)*X2*X3*X4**2*X5*X6*X7 + (1/8)*X1*X3 + (-5/64)*X1*X3*X4 + (1/16)*X1*X3*X4*X5*X7 + (1/64)*X1*X3*X4*X5*X6*X7 + (1/128)*X1*X3*X4**2 + (-1/128)*X1*X3*X4**2*X5*X6*X7 + (1/8)*X1*X2*X3**2 + (-5/64)*X1*X2*X3**2*X4 + (1/16)*X1*X2*X3**2*X4*X5*X6 + (1/64)*X1*X2*X3**2*X4*X5*X6*X7 + (1/128)*X1*X2*X3**2*X4**2 + (-1/128)*X1*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X3 + (-5/64)*X0*X3*X4 + (1/16)*X0*X3*X4*X6*X7 + (1/64)*X0*X3*X4*X5*X6*X7 + (1/128)*X0*X3*X4**2 + (-1/128)*X0*X3*X4**2*X5*X6*X7 + (1/8)*X0*X2*X3**2 + (-5/64)*X0*X2*X3**2*X4 + (1/16)*X0*X2*X3**2*X4*X6*X7 + (1/64)*X0*X2*X3**2*X4*X5*X6*X7 + (1/128)*X0*X2*X3**2*X4**2 + (-1/128)*X0*X2*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X3**2 + (-5/64)*X0*X1*X3**2*X4 + (1/16)*X0*X1*X3**2*X4*X5*X7 + (1/64)*X0*X1*X3**2*X4*X5*X6*X7 + (1/128)*X0*X1*X3**2*X4**2 + (-1/128)*X0*X1*X3**2*X4**2*X5*X6*X7 + (1/8)*X0*X1*X2*X3**3 + (-5/64)*X0*X1*X2*X3**3*X4 + (1/64)*X0*X1*X2*X3**3*X4*X5*X6*X7 + (1/128)*X0*X1*X2*X3**3*X4**2 + (-1/128)*X0*X1*X2*X3**3*X4**2*X5*X6*X7)/((1) + (-3/4)*X4 + (1/8)*X4**2)",
+        "certification": {
+          "decision": "zero_free",
+          "denominator": {
+            "after": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                2
+              ],
+              "terms": 3,
+              "variables": 1
+            },
+            "before": {
+              "active_variables": 1,
+              "coefficient_domain": "rational",
+              "degrees": [
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              "terms": 3,
+              "variables": 8
+            }
+          },
+          "method": "coefficient_dominance",
+          "method_counts": {
+            "basic": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            },
+            "coefficient_dominance": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "elementary_screen": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 1
+            },
+            "support_compression": {
+              "attempts": 1,
+              "completed": 1,
+              "has_zero": 0,
+              "zero_free": 0
+            }
+          },
+          "seconds": 1.2862000005497976e-05,
+          "stages": [
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "basic",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 6.989999974393868e-07
+            },
+            {
+              "completed": true,
+              "decision": "unknown",
+              "decisive_method": null,
+              "method": "support_compression",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 6.060000004026733e-06
+            },
+            {
+              "completed": true,
+              "decision": "zero_free",
+              "decisive_method": "coefficient_dominance",
+              "method": "elementary_screen",
+              "parent_scope": 0,
+              "scope": 0,
+              "seconds": 2.9800000049817754e-06
+            }
+          ],
+          "stages_complete": true
+        },
+        "generation_seconds": 0.0037762039999904573,
+        "index": 0,
+        "search": 0
+      }
+    ],
+    "input": {
+      "distribution": "(1/8) + (1/8)*X2 + (1/8)*X1 + (1/8)*X1*X2 + (1/8)*X0 + (1/8)*X0*X2 + (1/8)*X0*X1 + (1/8)*X0*X1*X2",
+      "synthesis_seconds": 0.000156159
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 1,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 1052,
+            "nonzero": 0,
+            "parameters": 1026,
+            "terms": 3736,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 2,
+        "numerator_parameters": 1024,
+        "search": 0,
+        "setup_seconds": 0.473648432,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 1026
+      }
+    ],
+    "template": {
+      "block_count": 2,
+      "denominator_degrees": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 5
+      },
+      "loop_count": 1,
+      "loop_free_count": 1,
+      "numerator_degrees": [
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/diabolo/herman.txt",
+      "variable_count": 8,
+      "variables": [
+        "process1",
+        "process2",
+        "process3",
+        "sum",
+        "count",
+        "oldprocess1",
+        "oldprocess2",
+        "oldprocess3"
+      ]
+    },
+    "termination": {
+      "phase": "certification",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.000440026,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.0009585240014473584,
+      "synthesis_seconds": 0.477964109,
+      "total_seconds": 0.478404135
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    0.491920419,
+    0.47819587999999996,
+    0.478404135
+  ]
+}

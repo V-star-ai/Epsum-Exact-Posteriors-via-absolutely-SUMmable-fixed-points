@@ -1,0 +1,170 @@
+{
+  "certificate": "(X1 + (1/2)*X0)/((1) + (-1/2)*X0)",
+  "failure_stage": null,
+  "posterior": "((-1)*X0)/((-2) + X0)",
+  "reason": "",
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": "(X1 + (1/2)*X0)/((1) + (-1/2)*X0)",
+        "certification_seconds": 2.082533458,
+        "failure_stage": null,
+        "finite_mass_seconds": 0.004797576,
+        "index": 0,
+        "input": "X1",
+        "kind": "loop",
+        "positivity_seconds": 0.082197444,
+        "posterior": "((-1)*X0)/((-2) + X0)",
+        "runtime_setup_seconds": 1.884117357,
+        "statement_count": 1,
+        "status": "success",
+        "synthesis_seconds": 0.000245419
+      }
+    ],
+    "candidates": [
+      {
+        "block": 0,
+        "candidate_request": 1,
+        "candidate_source": "exact_reconstruction",
+        "certificate": "(X1 + (1/2)*X0)/((1) + (-1/2)*X0)",
+        "certification": {
+          "decision": "accepted",
+          "failure_stage": null,
+          "seconds": 2.082427116
+        },
+        "finite_mass": {
+          "decision": "accepted",
+          "diagonal_denominator_degree": 1,
+          "diagonal_numerator_degree": 1,
+          "interval": "(0,1]",
+          "mass": "3",
+          "method": "Z3_algebraic_roots",
+          "pole": null,
+          "real_roots": 1,
+          "reason": "The reduced diagonal has no pole in (0,1]; mass is finite.",
+          "seconds": 0.004797213999836458
+        },
+        "generation_seconds": 1.3047000038568513e-05,
+        "index": 0,
+        "positivity": {
+          "check_budget_seconds": 5.0,
+          "checks": [
+            {
+              "name": "SingleRationalFunction",
+              "raw_result": "true",
+              "seconds": 0.08134285599999203
+            }
+          ],
+          "decision": "accepted",
+          "kernel_seconds": 0.08205085000008694,
+          "prefix_terms": 10,
+          "raw_result": "true",
+          "reason": "Prodigy certified nonnegativity: SingleRationalFunction.",
+          "seconds": 0.08219731500003036
+        },
+        "search": 0
+      }
+    ],
+    "failure_stage": null,
+    "input": {
+      "distribution": "X1",
+      "synthesis_seconds": 0.00010399700000000001
+    },
+    "positivity_runtime": {
+      "check_budget_seconds": 5.0,
+      "prefix_terms": 10,
+      "ready": true,
+      "sympy_version": "1.14.0"
+    },
+    "resident_memory_limit_mib": 0,
+    "resident_memory_scope": "worker_and_descendants",
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "exact_reconstruction",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 0,
+            "equations": 0,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 0,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 6,
+            "nonzero": 0,
+            "parameters": 5,
+            "terms": 10,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 1,
+        "failure_stage": null,
+        "numerator_parameters": 4,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.00022738,
+        "smt_checks": {
+          "completed": 0,
+          "started": 0
+        },
+        "status": "success",
+        "template_parameters": 5
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "certification": "Prodigy_positivity_portfolio_then_finite_mass",
+      "denominator_degrees": [
+        1,
+        0
+      ],
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 2
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        1,
+        1
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/polar/else_transform.txt",
+      "variable_count": 2,
+      "variables": [
+        "x",
+        "c"
+      ]
+    },
+    "termination": {
+      "phase": "none",
+      "reason": "completed",
+      "stage": "complete"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 2.084045724,
+      "finite_mass_seconds": 0.004797576,
+      "logging_seconds": 0.0,
+      "positivity_seconds": 0.082197444,
+      "runtime_setup_seconds": 1.884117357,
+      "statistics_seconds": 0.0008771820009769726,
+      "synthesis_seconds": 0.000569138,
+      "total_seconds": 2.084614862
+    }
+  },
+  "status": "success",
+  "run_total_seconds": [
+    2.084614862,
+    2.07107138,
+    2.099247436
+  ]
+}

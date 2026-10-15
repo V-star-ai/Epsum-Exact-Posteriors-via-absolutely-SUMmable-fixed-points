@@ -1,0 +1,112 @@
+{
+  "certificate": null,
+  "posterior": null,
+  "schema_version": 2,
+  "statistics": {
+    "blocks": [
+      {
+        "certificate": null,
+        "certification_seconds": 0.0,
+        "index": 0,
+        "input": "X1",
+        "kind": "loop",
+        "posterior": null,
+        "statement_count": 3,
+        "status": "notfound",
+        "synthesis_seconds": 0.063552027
+      }
+    ],
+    "candidates": [],
+    "input": {
+      "distribution": "X1",
+      "synthesis_seconds": 0.00010744599999999997
+    },
+    "resident_memory_limit_mib": 0,
+    "sampled_peak_rss_mib": null,
+    "searches": [
+      {
+        "block": 0,
+        "candidate_requests": {
+          "completed": 1,
+          "started": 1
+        },
+        "candidate_source": "nlsat",
+        "completed": true,
+        "constraints": {
+          "preprocessed": {
+            "equation_terms": 1,
+            "equations": 1,
+            "nonzero": 0,
+            "nonzero_terms": 0,
+            "parameters": 15,
+            "terms_saturated": false
+          },
+          "raw": {
+            "equations": 418,
+            "nonzero": 0,
+            "parameters": 127,
+            "terms": 4072,
+            "terms_saturated": false
+          }
+        },
+        "denominator_parameters": 63,
+        "numerator_parameters": 64,
+        "reason": "",
+        "search": 0,
+        "setup_seconds": 0.060591024,
+        "smt_checks": {
+          "completed": 1,
+          "started": 1
+        },
+        "status": "unsat",
+        "template_parameters": 127
+      }
+    ],
+    "template": {
+      "block_count": 1,
+      "denominator_degrees": [
+        3,
+        3,
+        3
+      ],
+      "lightweight": true,
+      "literal_assignments": {
+        "body": 0,
+        "initialization": 3
+      },
+      "loop_count": 1,
+      "loop_free_count": 0,
+      "numerator_degrees": [
+        3,
+        3,
+        3
+      ],
+      "program": "/home/epsum/Epsum-Exact-Posteriors-via-absolutely-SUMmable-fixed-points-main/benchmarks/polar/geo_power.txt",
+      "variable_count": 3,
+      "variables": [
+        "stop",
+        "x",
+        "runtime"
+      ]
+    },
+    "termination": {
+      "phase": "synthesis",
+      "reason": "template_unsat",
+      "stage": "candidate_solver"
+    },
+    "timeout_seconds": 60.0,
+    "timing": {
+      "certification_seconds": 0.0,
+      "logging_seconds": 0.0,
+      "statistics_seconds": 0.00036954100164621195,
+      "synthesis_seconds": 0.063884182,
+      "total_seconds": 0.063884182
+    }
+  },
+  "status": "notfound",
+  "run_total_seconds": [
+    0.062330635,
+    0.064285811,
+    0.063884182
+  ]
+}
