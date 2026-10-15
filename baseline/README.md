@@ -42,7 +42,7 @@ Candidate rendering, Python initialization, conversion, and both baseline checks
 count as certification. Different certification decisions can cause the tools to
 perform different numbers of synthesis attempts.
 
-## Positivity from Prodigy
+## Positivity Heuristic from Prodigy
 
 `src/positivity.py` contains every class in Prodigy's dedicated
 `prodigy/analysis/evtinvariants/heuristics/positivity/` subsystem, including
@@ -80,18 +80,9 @@ files at the commit above and include the complete class or function body.
 
 The synthesis strategies in
 `prodigy/analysis/evtinvariants/heuristics/strategies.py` select and compose these
-same checks. They introduce no additional positivity criterion. The constraints
-in `prodigy/analysis/solver/smtz3_solver.py:44–56` restrict templates during
-synthesis; they are not a separate candidate checker. This baseline retains
-Epsum's unchanged synthesis rather than importing Prodigy's synthesizer.
+same checks. They introduce no additional positivity criterion.
 
-### Standalone dispatch
-
-The adapter supplies exact coefficient conversion, coefficient iteration, and
-JSON communication without importing Prodigy's program parser or synthesis
-engine. Adapter code is separate from the attributed source blocks. The coefficient
-adapter uses the copied polynomial and monomial generators, orders variables by
-name, and computes coefficients exactly by differentiation at the origin.
+### Checking order
 
 Before checking, the adapter reduces the candidate and requires a rational FPS
 with exact real algebraic coefficients and a denominator nonzero at the origin.
@@ -106,23 +97,10 @@ The zero series is accepted directly. For other candidates it runs, in order:
 5. `IterateTermsHeuristic` with Prodigy's default bound of 10 coefficients.
 6. `DominantRootHeuristic`, for univariate or constant expressions.
 
-Every applicable check is attempted, including after an earlier check succeeds.
-Each check, including its local expression preparation, has a five-second
-wall-clock budget; the inference call also retains its global timeout.
-Unsupported inputs, exceptions, and individual check timeouts contribute an
-unknown result. At least one affirmative result and no negative result are
-required for acceptance. A negative prefix coefficient or dominant-root
-rejection cannot certify nonnegativity; ten nonnegative coefficients of an
-infinite series cannot certify it either.
-
-The factory constructs the selected checks. The logical combinators are copied
-utilities, not additional mathematical tests: in particular, `NotHeuristic`
-negates a decision and is not invoked as an independent nonnegativity proof.
-Original diagnostics are captured outside the JSON channel, and temporary
-logging leaves no files in the repository. Per-check names, outcomes, and times
-are included in the normal inference statistics. The configuration label is
-`Prodigy_positivity_portfolio_then_finite_mass`.
-
+Applicable checks are attempted in this order until a definite result is found.
+As soon as one check certifies nonnegativity, positivity checking stops and the
+candidate proceeds to finite-mass certification. A definite negative result
+rejects the candidate.
 
 ## Finite mass
 

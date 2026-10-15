@@ -637,38 +637,36 @@ def _portfolio_check(expression):
 
     create = PositivityHeuristics.create
     factory = CommonDistributionsFactory
+    operations = []
     if expression.is_polynomial():
-        checks.append(_run_check("FinitePolynomialPositivity", lambda:
+        operations.append(("FinitePolynomialPositivity", lambda:
             create(PositivityHeuristics.POLYNOMIAL).is_positive(expression)))
-    checks.append(_run_check("SingleRationalFunction", lambda:
+    operations.append(("SingleRationalFunction", lambda:
         create(PositivityHeuristics.TRUE_RAT_FUNC).is_positive(expression)))
-    checks.append(_run_check("SumPositivity", lambda:
+    operations.append(("SumPositivity", lambda:
         create(PositivityHeuristics.INDIVIDUAL_SUM,
                create(PositivityHeuristics.TRUE_RAT_FUNC)).is_positive(_sum_form(expression))))
-    checks.append(_run_check("RationalFunctionDenomSign", lambda:
+    operations.append(("RationalFunctionDenomSign", lambda:
         _RegularDenominatorSign(factory).is_positive(sympy.ratsimp(expression))))
-    checks.append(_run_check("IterateTermsHeuristic", lambda:
+    operations.append(("IterateTermsHeuristic", lambda:
         create(PositivityHeuristics.ITERATE_TERMS, factory, _PREFIX_TERMS).is_positive(expression)))
     if len(expression.free_symbols) <= 1:
-        checks.append(_run_check("DominantRootHeuristic", lambda:
+        operations.append(("DominantRootHeuristic", lambda:
             DominantRootHeuristic().is_positive(expression)))
 
-    # Every applicable mathematical check runs, even if another has certified
-    # the candidate. Logical combinators are preserved as upstream utilities;
-    # in particular, NotHeuristic is not a nonnegativity proof rule.
-    positive = [check["name"] for check in checks if check["raw_result"] == "true"]
-    negative = [check["name"] for check in checks if check["raw_result"] == "false"]
-    if negative:
-        reason = "Prodigy reported nonpositivity: " + ", ".join(negative) + "."
-        if positive:
-            reason = "Conflicting heuristic decisions; nonnegativity was not certified."
-        decision, raw_result = "unknown", "false"
-    elif positive:
-        decision, raw_result = "accepted", "true"
-        reason = "Prodigy certified nonnegativity: " + ", ".join(positive) + "."
-    else:
-        decision, raw_result = "unknown", "none"
-        reason = "Prodigy's positivity checks could not establish nonnegativity."
+    decision, raw_result = "unknown", "none"
+    reason = "Prodigy's positivity checks could not establish nonnegativity."
+    for name, operation in operations:
+        record = _run_check(name, operation)
+        checks.append(record)
+        if record["raw_result"] == "true":
+            decision, raw_result = "accepted", "true"
+            reason = "Prodigy certified nonnegativity: " + name + "."
+            break
+        if record["raw_result"] == "false":
+            raw_result = "false"
+            reason = "Prodigy rejected nonnegativity: " + name + "."
+            break
     return {"decision": decision, "raw_result": raw_result, "reason": reason,
             "seconds": time.perf_counter() - start, "checks": checks,
             "check_budget_seconds": _CHECK_SECONDS, "prefix_terms": _PREFIX_TERMS}
