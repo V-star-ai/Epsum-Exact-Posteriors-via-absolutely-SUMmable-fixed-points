@@ -1,8 +1,7 @@
-"""Prodigy positivity checks with a standalone Epsum adapter.
+"""Prodigy positivity heuristics.
 
 Source blocks are unchanged excerpts from Prodigy-main. Imports are consolidated;
-the distribution and process adapters below supply standalone dependencies.
-Prodigy is distributed under the Apache License 2.0; see ../third_party/Prodigy-LICENSE.txt.
+each code block is annotated with its source path and SHA-256 hash.
 """
 
 from abc import ABC, abstractmethod

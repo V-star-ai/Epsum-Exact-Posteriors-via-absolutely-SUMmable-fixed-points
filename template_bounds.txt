@@ -27,8 +27,8 @@
   },
   {
     "source": "diabolo",
-    "name": "cav_example7",
-    "path": "benchmarks/diabolo/cav_example7.txt",
+    "name": "cav_ex7",
+    "path": "benchmarks/diabolo/cav_ex7.txt",
     "variables": [
       "count",
       "i"
@@ -44,8 +44,8 @@
   },
   {
     "source": "diabolo",
-    "name": "cav_example7_prob",
-    "path": "benchmarks/diabolo/cav_example7_prob.txt",
+    "name": "cav_ex7_prob",
+    "path": "benchmarks/diabolo/cav_ex7_prob.txt",
     "variables": [
       "count",
       "i"
@@ -61,8 +61,8 @@
   },
   {
     "source": "diabolo",
-    "name": "coupon_collector5",
-    "path": "benchmarks/diabolo/coupon_collector5.txt",
+    "name": "coupon5",
+    "path": "benchmarks/diabolo/coupon5.txt",
     "variables": [
       "c0",
       "c1",
@@ -93,8 +93,8 @@
   },
   {
     "source": "diabolo",
-    "name": "coupon_collector5_prob",
-    "path": "benchmarks/diabolo/coupon_collector5_prob.txt",
+    "name": "coupon5_prob",
+    "path": "benchmarks/diabolo/coupon5_prob.txt",
     "variables": [
       "c0",
       "c1",
@@ -162,8 +162,8 @@
   },
   {
     "source": "diabolo",
-    "name": "geo_prodigy",
-    "path": "benchmarks/diabolo/geo_prodigy.txt",
+    "name": "geo_pro",
+    "path": "benchmarks/diabolo/geo_pro.txt",
     "variables": [
       "x",
       "c"
@@ -179,8 +179,8 @@
   },
   {
     "source": "diabolo",
-    "name": "geo_prodigy_prob",
-    "path": "benchmarks/diabolo/geo_prodigy_prob.txt",
+    "name": "geo_pro_prob",
+    "path": "benchmarks/diabolo/geo_pro_prob.txt",
     "variables": [
       "x",
       "c"
@@ -286,8 +286,8 @@
   },
   {
     "source": "diabolo",
-    "name": "israeli_jalfon3",
-    "path": "benchmarks/diabolo/israeli_jalfon3.txt",
+    "name": "israeli3",
+    "path": "benchmarks/diabolo/israeli3.txt",
     "variables": [
       "process1",
       "process2",
@@ -321,8 +321,8 @@
   },
   {
     "source": "diabolo",
-    "name": "israeli_jalfon3_prob",
-    "path": "benchmarks/diabolo/israeli_jalfon3_prob.txt",
+    "name": "israeli3_prob",
+    "path": "benchmarks/diabolo/israeli3_prob.txt",
     "variables": [
       "process1",
       "process2",
@@ -359,8 +359,8 @@
   },
   {
     "source": "diabolo",
-    "name": "israeli_jalfon4",
-    "path": "benchmarks/diabolo/israeli_jalfon4.txt",
+    "name": "israeli4",
+    "path": "benchmarks/diabolo/israeli4.txt",
     "variables": [
       "process1",
       "process2",
@@ -400,8 +400,8 @@
   },
   {
     "source": "diabolo",
-    "name": "israeli_jalfon4_prob",
-    "path": "benchmarks/diabolo/israeli_jalfon4_prob.txt",
+    "name": "israeli4_prob",
+    "path": "benchmarks/diabolo/israeli4_prob.txt",
     "variables": [
       "process1",
       "process2",
@@ -604,8 +604,8 @@
   },
   {
     "source": "polar",
-    "name": "else_transformation",
-    "path": "benchmarks/polar/else_transformation.txt",
+    "name": "else_transform",
+    "path": "benchmarks/polar/else_transform.txt",
     "variables": [
       "x",
       "c"
@@ -649,14 +649,14 @@
       "runtime"
     ],
     "numerator_degrees": [
-      1,
-      1,
-      1
+      3,
+      3,
+      3
     ],
     "denominator_degrees": [
-      1,
-      1,
-      1
+      3,
+      3,
+      3
     ]
   },
   {
@@ -724,8 +724,8 @@
   },
   {
     "source": "prodigy",
-    "name": "brp_parameter",
-    "path": "benchmarks/prodigy/brp_parameter.txt",
+    "name": "brp_param",
+    "path": "benchmarks/prodigy/brp_param.txt",
     "variables": [
       "s",
       "f",
@@ -841,8 +841,8 @@
   },
   {
     "source": "prodigy",
-    "name": "geo_parameter",
-    "path": "benchmarks/prodigy/geo_parameter.txt",
+    "name": "geo_param",
+    "path": "benchmarks/prodigy/geo_param.txt",
     "variables": [
       "x",
       "c",
@@ -935,16 +935,16 @@
   },
   {
     "source": "prodigy",
-    "name": "nontermination",
-    "path": "benchmarks/prodigy/nontermination.txt",
+    "name": "nonterm",
+    "path": "benchmarks/prodigy/nonterm.txt",
     "variables": [
       "x"
     ],
     "numerator_degrees": [
-      2
+      9
     ],
     "denominator_degrees": [
-      0
+      9
     ]
   },
   {
@@ -980,8 +980,8 @@
   },
   {
     "source": "prodigy",
-    "name": "skip_geom_dist",
-    "path": "benchmarks/prodigy/skip_geom_dist.txt",
+    "name": "skip_geom",
+    "path": "benchmarks/prodigy/skip_geom.txt",
     "variables": [
       "x",
       "c"
