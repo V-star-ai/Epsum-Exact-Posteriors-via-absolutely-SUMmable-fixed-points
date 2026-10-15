@@ -204,6 +204,15 @@ failure labels. All numeric phase times remain cumulative for the selected run.
 These labels include inconclusive checks; the JSON preserves the native decisions.
 Successful runs retain numeric times.
 
+**The `sample_matching` example.** Note that the recorded baseline results for
+`ours/sample_matching` show `TO` for synthesis and `-` for certification. The
+baseline initially synthesizes a candidate, but its positivity check rejects it
+because the candidate has negative coefficients. It then blocks this candidate
+and resumes synthesis, reaching the global timeout during the subsequent solver
+call. Epsum certifies the same signed candidate and infers the exact posterior.
+To make the role of positivity explicit, Table 3 reports the baseline’s
+certification outcome for this example as “✗: unsuccessful”.
+
 ### Lightweight certification ablation: Figure 9
 
 ```bash
