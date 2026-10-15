@@ -26,21 +26,20 @@ project.
 | `third_party/` | Prodigy license and bundled Python dependency wheels. |
 | `CMakeLists.txt` | Build configuration. |
 
-## Identical synthesis
+## Shared candidate synthesis
 
-The synthesis implementation is **identical to Epsum's**. The 12 source files in
-`src/synthesis/` are byte-for-byte copies of the corresponding files in `../src/`.
+The candidate-synthesis implementation is **identical to Epsum's**. The 12 source
+files in `src/synthesis/` are byte-for-byte copies of the corresponding files in `../src/`.
 They include template construction, constraint processing, candidate solving,
 symbolic semantics, and the supporting frontend and algebra code. The test
 `../tests/baseline/test_synthesis_source.py` checks both the file inventory and
 the contents.
 
-Both tools use the same benchmark programs and template bounds. Keeping synthesis
-fixed allows the comparison to focus on the different certification procedures.
+Both tools use the same benchmark programs and template bounds.
 Both time synthesis through construction and reduction of the native candidate.
 Candidate rendering, Python initialization, conversion, and both baseline checks
-count as certification. Different certification decisions can cause the tools to
-perform different numbers of synthesis attempts.
+count as certification. Epsum retries after a conclusive zero-freeness rejection;
+the baseline checks one candidate per loop and stops if certification fails.
 
 ## Positivity Heuristic from Prodigy
 
